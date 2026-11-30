@@ -15,6 +15,9 @@ class Tracker {
 
     private val aspectRatio: Double = 16.0 / 9.0
     private val diagFOV: Double = 82.1
+    private val verticalFOV = 42.80
+    private val horizontalFOV = 69.73
+    var motionCompActive: Boolean = false
 
     // https://www.litchiutilities.com/docs/fov.php
     private val vertFOV: Double =
@@ -45,14 +48,15 @@ class Tracker {
         val kalmanFilter = kFilter!!
 
         val dtRatio = actualDt / 0.1
-        val u = if (gimbalPitchSpeed != 0.0 || gimbalYawSpeed != 0.0) {
-            val topVelocity = (gimbalPitchSpeed / vertFOV) * dtRatio
-            val leftVelocity = (-gimbalYawSpeed / horizFOV) * dtRatio
+        val u = if (motionCompActive && (gimbalPitchSpeed != 0.0 || gimbalYawSpeed != 0.0)) {
+            val topVelocity = (gimbalPitchSpeed / verticalFOV) * dtRatio
+            val leftVelocity = (-gimbalYawSpeed / horizontalFOV) * dtRatio
             mk.ndarray(mk[topVelocity, leftVelocity])
         } else {
             null
         }
 
+        kalmanFilter.updateTimeStep(actualDt)
         kalmanFilter.predict(u)
         val trackedRect = kalmanFilter.currentEstimateRect()
 

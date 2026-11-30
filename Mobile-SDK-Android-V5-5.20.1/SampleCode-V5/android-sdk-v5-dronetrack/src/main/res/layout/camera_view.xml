@@ -17,12 +17,18 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <dji.sampleV5.aircraft.DetectionOverlay
+        android:id="@+id/track_overlay"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent" />
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/gimbal_dpad"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginStart="10dp"
-        android:layout_marginTop="10dp">
+        android:layout_marginTop="10dp"
+        android:visibility="gone">
 
         <Button
             android:id="@+id/gim_pitchup"
@@ -66,7 +72,8 @@
         android:layout_alignParentEnd="true"
         android:layout_marginTop="10dp"
         android:layout_marginEnd="10dp"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
+        android:visibility="gone">
 
         <LinearLayout
             android:id="@+id/pid_roll_tune_list"
@@ -392,8 +399,24 @@
             android:textAppearance="@style/SwitchTextAppearance"
             android:textColor="#FFFFFF" />
 
+        <Switch
+            android:id="@+id/enable_motioncomp"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Motion comp."
+            android:textColor="#FFFFFF" />
+
         <TextView
-            android:id="@+id/det_time_text"
+            android:id="@+id/det_ssd_time_text"
+            android:layout_width="20dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Detection not running"
+            android:textColor="#FFFFFF" />
+
+        <TextView
+            android:id="@+id/det_reid_time_text"
             android:layout_width="20dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
@@ -455,7 +478,7 @@
         </androidx.constraintlayout.widget.ConstraintLayout>
 
     </LinearLayout>
-    
+
     <LinearLayout
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -477,6 +500,32 @@
             android:layout_marginStart="5dp"
             android:text="Land" />
 
+    </LinearLayout>
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_above="@+id/bot_detection_bar"
+        android:layout_alignParentEnd="true"
+        android:layout_marginEnd="10dp"
+        android:layout_marginBottom="0dp"
+        android:orientation="horizontal">
+
+        <Switch
+            android:id="@+id/gimbal_dpad_hide"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="Gimbal DPAD"
+            android:textColor="#FFFFFF" />
+
+        <Switch
+            android:id="@+id/pid_tune_hide"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="PID Tune"
+            android:textColor="#FFFFFF" />
     </LinearLayout>
 
 </RelativeLayout>

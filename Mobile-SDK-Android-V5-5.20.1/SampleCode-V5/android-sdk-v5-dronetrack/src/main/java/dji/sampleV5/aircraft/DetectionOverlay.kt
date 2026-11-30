@@ -38,6 +38,13 @@ class DetectionOverlay @JvmOverloads constructor(
 
     private val targets: MutableList<Detector.TargetBox> = ArrayList()
 
+    fun setColor(color: Int) {
+        boxPaint.color = color
+        cornerPaint.color = color
+        labelBgPaint.color = color
+        postInvalidate()
+    }
+
     fun setTargets(newTargets: List<Detector.TargetBox>?) {
         synchronized(targets) {
             targets.clear()

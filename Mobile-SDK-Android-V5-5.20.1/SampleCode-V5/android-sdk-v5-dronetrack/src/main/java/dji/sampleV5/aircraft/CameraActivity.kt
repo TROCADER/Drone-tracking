@@ -7,13 +7,16 @@ import android.os.Handler
 import android.os.Looper
 import android.util.Log
 import android.view.MotionEvent
+import android.view.View
+import android.view.WindowManager
 import android.widget.Button
+import android.widget.LinearLayout
 import android.widget.SeekBar
 import android.widget.Switch
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.graphics.createBitmap
-import androidx.core.graphics.scale
 import dji.sdk.keyvalue.key.GimbalKey
 import dji.sdk.keyvalue.key.KeyTools
 import dji.sdk.keyvalue.value.common.ComponentIndexType
@@ -44,11 +47,18 @@ class CameraActivity : AppCompatActivity() {
 
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     private var swtichToggleDetection: Switch? = null
-
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     private var switchToggleTracking: Switch? = null
-    private var tvDetTime: TextView? = null
-    private var detTime: Long = 0L
+    @SuppressLint("UseSwitchCompatOrMaterialCode")
+    private var switchToggleMotionComp: Switch? = null
+    @SuppressLint("UseSwitchCompatOrMaterialCode")
+    private var switchTogglePidTune: Switch? = null
+    @SuppressLint("UseSwitchCompatOrMaterialCode")
+    private var switchToggleGimbalDpad: Switch? = null
+    private var tvSsdDetTime: TextView? = null
+    private var tvReidDetTime: TextView? = null
+    private var ssdDetTime: Long = 0L
+    private var reidDetTime: Long = 0L
 
     private var btnPidPitchKpIncrease: Button? = null;
     private var btnPidPitchKpDecrease: Button? = null;
@@ -89,6 +99,9 @@ class CameraActivity : AppCompatActivity() {
     private var seekBarIou: SeekBar? = null
 
     private var detectionOverlayView: DetectionOverlay? = null
+    private var trackOverlayView: DetectionOverlay? = null
+    private var linlayPidTune: LinearLayout? = null
+    private var constlayGimbalDpad: ConstraintLayout? = null
     private var detector: Detector = Detector()
     private var tracker: Tracker = Tracker()
     private var gimbalController: GimbalController? = null
@@ -116,6 +129,7 @@ class CameraActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.camera_view)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
 
         btnTakeOff = findViewById(R.id.btn_takeoff)
         btnLand = findViewById(R.id.btn_land)
@@ -151,9 +165,12 @@ class CameraActivity : AppCompatActivity() {
         gimbalController = GimbalController(this)
 
         detectionOverlayView = findViewById(R.id.detection_overlay)
+        trackOverlayView = findViewById(R.id.track_overlay)
+        trackOverlayView?.setColor(android.graphics.Color.GREEN)
 
         Thread {
-            detector.loadModel(applicationContext)
+            detector.loadModel(applicationContext, "ssd")
+            detector.loadModel(applicationContext, "reid")
         }.start()
 
         primaryFpvWidget = findViewById(R.id.widget_primary_fpv)
@@ -173,7 +190,16 @@ class CameraActivity : AppCompatActivity() {
 
         switchToggleTracking = findViewById(R.id.enable_track)
         swtichToggleDetection = findViewById(R.id.enable_det)
-        tvDetTime = findViewById(R.id.det_time_text)
+        tvSsdDetTime = findViewById(R.id.det_ssd_time_text)
+        tvReidDetTime = findViewById(R.id.det_reid_time_text)
+
+        switchTogglePidTune = findViewById(R.id.pid_tune_hide)
+        linlayPidTune = findViewById(R.id.pid_tune)
+
+        switchToggleGimbalDpad = findViewById(R.id.gimbal_dpad_hide)
+        constlayGimbalDpad = findViewById(R.id.gimbal_dpad)
+
+        switchToggleMotionComp = findViewById(R.id.enable_motioncomp)
 
         seekBarConfidence = findViewById(R.id.conf_slider)
         seekBarIou = findViewById(R.id.iou_slider)
@@ -407,25 +433,57 @@ class CameraActivity : AppCompatActivity() {
         setupToggle(swtichToggleDetection) { isChecked ->
             detectionActive = isChecked
             if (isChecked) {
-                if (!detector.isModelLoaded()) {
+                if (!detector.isSsdModelLoaded()) {
                     Thread {
-                        detector.loadModel(applicationContext)
+                        detector.loadModel(applicationContext, "ssd")
+                    }.start()
+                }
+                if (!detector.isReidModelLoaded()) {
+                    Thread {
+                        detector.loadModel(applicationContext, "reid")
                     }.start()
                 }
                 startFrameCapture()
-                tvDetTime?.text = "Detection running: " + detTime + "ms"
+                tvSsdDetTime?.text = "Detection running: " + ssdDetTime + "ms"
+                tvReidDetTime?.text = "Detection running: " + reidDetTime + "ms"
             } else {
                 stopFrameCapture()
-                // tracker.reset()
+                tracker.reset()
+                detector.resetTarget()
                 detectionOverlayView?.clear()
-                tvDetTime?.text = "Detection not running"
+                trackOverlayView?.clear()
+                tvSsdDetTime?.text = "Detection not running"
+                tvReidDetTime?.text = "Detection not running"
             }
         }
 
         setupToggle(switchToggleTracking) { isChecked ->
             trackingActive = isChecked
             if (!isChecked) {
-                // tracker.reset()
+                tracker.reset()
+                detector.resetTarget()
+            }
+        }
+
+        setupToggle(switchToggleMotionComp) { isChecked ->
+            tracker.motionCompActive = isChecked
+        }
+
+        linlayPidTune?.visibility = if (switchTogglePidTune?.isChecked == true) View.VISIBLE else View.GONE
+        setupToggle(switchTogglePidTune) { isChecked ->
+            if (isChecked) {
+                linlayPidTune?.visibility = View.VISIBLE
+            } else {
+                linlayPidTune?.visibility = View.GONE
+            }
+        }
+
+        constlayGimbalDpad?.visibility = if (switchToggleGimbalDpad?.isChecked == true) View.VISIBLE else View.GONE
+        setupToggle(switchToggleGimbalDpad) { isChecked ->
+            if (isChecked) {
+                constlayGimbalDpad?.visibility = View.VISIBLE
+            } else {
+                constlayGimbalDpad?.visibility = View.GONE
             }
         }
     }
@@ -437,11 +495,8 @@ class CameraActivity : AppCompatActivity() {
             val bitmap: Bitmap = createBitmap(width, height)
             bitmap.copyPixelsFromBuffer(ByteBuffer.wrap(frameData, offset, length))
 
-            val scaledBitmap: Bitmap = bitmap.scale(320, 320)
+            val result = detector.detect(bitmap)
             bitmap.recycle()
-
-            val result = detector.detect(scaledBitmap)
-            scaledBitmap.recycle()
 
             val trackedTarget = if (trackingActive) {
                 tracker.track(
@@ -454,22 +509,27 @@ class CameraActivity : AppCompatActivity() {
             }
 
             mainHandler.post {
-                detTime = result.inferenceTimeMs
-                tvDetTime?.text = "Detection running: " + detTime + "ms"
+                ssdDetTime = result.inferenceSsdTimeMs
+                reidDetTime = result.inferenceReidTimeMs
+                tvSsdDetTime?.text = "SSD Detection running: " + ssdDetTime + "ms"
+                tvReidDetTime?.text = "ReID Detection running: " + reidDetTime + "ms"
+
+                // Always show raw detections
+                detectionOverlayView?.setTargets(result.targets)
                 
                 if (trackingActive) {
                     if (trackedTarget != null) {
-                        detectionOverlayView?.setTargets(listOf(trackedTarget))
+                        trackOverlayView?.setTargets(listOf(trackedTarget))
                         gimbalController?.updateTarget(trackedTarget.rect, System.currentTimeMillis())
                         Log.d("Detection", "Tracker predicted target: ${trackedTarget.rect}")
                     } else {
-                        detectionOverlayView?.clear()
+                        trackOverlayView?.clear()
                         gimbalController?.updateTarget(null, System.currentTimeMillis())
                         Log.d("Detection", "No target tracked")
                     }
                 } else {
                     // When tracking is disabled, simply show raw detections
-                    detectionOverlayView?.setTargets(result.targets)
+                    trackOverlayView?.clear()
                     gimbalController?.updateTarget(null, System.currentTimeMillis())
                 }
             }

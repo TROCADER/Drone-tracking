@@ -34,13 +34,14 @@ class Kalman {
     private var matrixP: NDArray<Double, D2> =  mk.zeros(8,8)   // Error covariance matrix P (8x8)
     private var matrixK: NDArray<Double, D2> = mk.zeros(8,4)// Kalman gain matrix K (8x4)
     private var matrixB: NDArray<Double, D2> = mk.zeros(8,2) // Control input matrix B (8x2)
+    private var currentProcessNoise: Double = 0.01
 
     constructor(
         rect: RectF,
         stateUncertainty: Double = 1.0,
         measurementNoise: Double = 0.1,
         processNoise: Double = 0.01,
-        dt: Double = 0.012
+        dt: Double = 0.060
     ) {
         val l = rect.left ?: 0.0
         val t = rect.top ?: 0.0
@@ -200,6 +201,7 @@ class Kalman {
         processNoise: Double = 0.01,
         dt: Double = 0.1
     ) {
+        this.currentProcessNoise = processNoise
         this.matrixX = mk.ndarray(
             mk[initPos[0], 0.0, initPos[1], 0.0, initPos[2], 0.0, initPos[3], 0.0]
         )
@@ -241,6 +243,37 @@ class Kalman {
         this.matrixR12 = mk.zeros<Double, D2>(intArrayOf(8, 4), DataType.DoubleDataType)
 
         this.matrixP = mk.identity<Double>(8).map { it * stateUncertainty }
+
+        this.matrixB = mk.ndarray(
+            mk[
+                mk[dt, 0.0],
+                mk[0.0, 0.0],
+                mk[0.0, dt],
+                mk[0.0, 0.0],
+                mk[0.0, 0.0],
+                mk[0.0, 0.0],
+                mk[0.0, 0.0],
+                mk[0.0, 0.0]
+            ]
+        )
+    }
+
+    fun updateTimeStep(dt: Double) {
+        this.matrixF = mk.ndarray(
+            mk[
+                mk[1.0, dt, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+                mk[0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+                mk[0.0, 0.0, 1.0, dt, 0.0, 0.0, 0.0, 0.0],
+                mk[0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0],
+                mk[0.0, 0.0, 0.0, 0.0, 1.0, dt, 0.0, 0.0],
+                mk[0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0],
+                mk[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, dt],
+                mk[0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0]
+            ]
+        )
+
+        val q1d = qDiscreteWhiteNoise(2, dt, this.currentProcessNoise, orderByDim = true)
+        this.matrixR1 = blockDiag(q1d, q1d, q1d, q1d)
 
         this.matrixB = mk.ndarray(
             mk[

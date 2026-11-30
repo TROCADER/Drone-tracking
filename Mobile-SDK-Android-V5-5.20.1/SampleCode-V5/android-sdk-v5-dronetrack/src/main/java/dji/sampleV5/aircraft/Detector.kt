@@ -16,17 +16,31 @@ import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
 import androidx.core.graphics.scale
+import android.os.SystemClock
 
 class Detector {
 
     private val TAG = "Detector"
-    private val MODEL_ASSET_NAME = "ssdlite320_mobilenet_v3_vulkan.pte"
-    private val INPUT_SIZE = 320 // SSDLite resolution 320x320
+    private val MODEL_SSD_NAME_VULKAN = "ssdlite320_mobilenet_v3_vulkan.pte"
+    private val MODEL_SSD_NAME_XNNPACK = "ssdlite320_mobilenet_v3_xnnpack.pte"
+    private val MODEL_REID_NAME_VULKAN = "reid_resnet50_vulkan.pte"
+    private val MODEL_REID_NAME_XNNPACK = "reid_resnet50_xnnpack.pte"
+    private val SSD_INPUT_SIZE = 320 // SSDLite resolution 320x320
+    private val REID_HEIGHT = 256
+    private val REID_WIDTH = 128
     private var confidenceThreshold = 0.30f
     private var iouThreshold = 0.25f
 
-    private var isLoaded = false
-    private var module: Module? = null
+    private var isSsdLoaded: Boolean = false
+    private var isReidLoaded: Boolean = false
+    private var ssdModule: Module? = null
+    private var reidModule: Module? = null
+    
+    private var targetFeature: FloatArray? = null
+
+    fun resetTarget() {
+        targetFeature = null
+    }
 
     fun setConfidenceThreshold(threshold: Float) {
         this.confidenceThreshold = threshold
@@ -63,23 +77,41 @@ class Detector {
     }
 
     @Synchronized
-    fun loadModel(context: Context): Boolean {
-        Log.i(TAG, "TEST")
-        if (isLoaded && module != null) return true
-        Log.i(TAG, "TEST AFTER")
-
-        return try {
-            val modelPath = assetFilePath(context, MODEL_ASSET_NAME)
-            Log.d(TAG, "Loading ExecuTorch model from: $modelPath")
-            module = Module.load(modelPath)
-            isLoaded = true
-            Log.i(TAG, "Loaded ExecuTorch detection module successfully!")
-            true
-        } catch (t: Throwable) {
-            Log.e(TAG, "Failed to load ExecuTorch model", t)
-            isLoaded = false
-            module = null
-            false
+    fun loadModel(context: Context, modelType: String): Boolean {
+        // No switch-case in Kotlin :(
+        if (modelType == "ssd") {
+            if (isSsdModelLoaded()) return true
+            return try {
+                val modelPath = assetFilePath(context, MODEL_SSD_NAME_VULKAN)
+                Log.d(TAG, "Loading SSD model from: $modelPath")
+                ssdModule = Module.load(modelPath)
+                isSsdLoaded = true
+                Log.i(TAG, "Loaded SSD module successfully!")
+                true
+            } catch (t: Throwable) {
+                Log.e(TAG, "Failed to load SSD model", t)
+                isSsdLoaded = false
+                ssdModule = null
+                false
+            }
+        } else if (modelType == "reid") {
+            if (isReidModelLoaded()) return true
+            return try {
+                val modelPath = assetFilePath(context, MODEL_REID_NAME_VULKAN)
+                Log.d(TAG, "Loading ReID model from: $modelPath")
+                reidModule = Module.load(modelPath)
+                isReidLoaded = true
+                Log.i(TAG, "Loaded ReID module successfully!")
+                true
+            } catch (t: Throwable) {
+                Log.e(TAG, "Failed to load ReID model", t)
+                isReidLoaded = false
+                reidModule = null
+                false
+            }
+        } else {
+            Log.e(TAG, "Attempt at loading unknown model")
+            return false
         }
     }
 
@@ -99,16 +131,18 @@ class Detector {
     class DetectionResult {
         val targets: List<TargetBox>
         val topRecognitions: List<Recognition>
-        val inferenceTimeMs: Long
+        val inferenceSsdTimeMs: Long
+        val inferenceReidTimeMs: Long
         val success: Boolean
         val errorMessage: String?
 
         constructor(
-            targets: List<TargetBox>?, topRecognitions: List<Recognition>?, inferenceTimeMs: Long
+            targets: List<TargetBox>?, topRecognitions: List<Recognition>?, inferenceSsdTimeMs: Long, inferenceReidTimeMs: Long
         ) {
             this.targets = targets ?: emptyList()
             this.topRecognitions = topRecognitions ?: emptyList()
-            this.inferenceTimeMs = inferenceTimeMs
+            this.inferenceSsdTimeMs = inferenceSsdTimeMs
+            this.inferenceReidTimeMs = inferenceReidTimeMs
             this.success = true
             this.errorMessage = null
         }
@@ -116,7 +150,8 @@ class Detector {
         constructor(errorMessage: String?) {
             this.targets = emptyList()
             this.topRecognitions = emptyList()
-            this.inferenceTimeMs = 0
+            this.inferenceSsdTimeMs = 0
+            this.inferenceReidTimeMs = 0
             this.success = false
             this.errorMessage = errorMessage
         }
@@ -125,40 +160,46 @@ class Detector {
             get() = topRecognitions.firstOrNull()
     }
 
-    fun isModelLoaded(): Boolean {
-        return isLoaded && module != null
+    fun isSsdModelLoaded(): Boolean {
+        return isSsdLoaded && ssdModule != null
+    }
+
+    fun isReidModelLoaded(): Boolean {
+        return isReidLoaded && reidModule != null
     }
 
     fun detect(bitmap: Bitmap?): DetectionResult {
-        if (!isModelLoaded() || bitmap == null) {
+        if (!isSsdModelLoaded() || !isReidModelLoaded() || bitmap == null) {
             return DetectionResult("Model is not loaded or frame is null")
         }
 
         var scaledBitmap: Bitmap? = null
         try {
-            scaledBitmap = bitmap.scale(INPUT_SIZE, INPUT_SIZE)
+            scaledBitmap = bitmap.scale(SSD_INPUT_SIZE, SSD_INPUT_SIZE)
 
 //            Three color channels
-            val inTensorBuffer = allocateFloatBuffer(3 * INPUT_SIZE * INPUT_SIZE)
+            val inTensorBuffer = allocateFloatBuffer(3 * SSD_INPUT_SIZE * SSD_INPUT_SIZE)
             bitmapToFloatBuffer(scaledBitmap, inTensorBuffer)
 
             val inputTensor = fromBlob(
-                inTensorBuffer, longArrayOf(1, 3, INPUT_SIZE.toLong(), INPUT_SIZE.toLong())
+                inTensorBuffer, longArrayOf(1, 3, SSD_INPUT_SIZE.toLong(), SSD_INPUT_SIZE.toLong())
             )
 
-            val startTime = System.currentTimeMillis()
+            var startTime = SystemClock.uptimeMillis()
 
-            val outputs: Array<EValue> = module?.forward(from(inputTensor))
-                ?: return DetectionResult("Forward pass returned null output")
-            val elapsedTime = System.currentTimeMillis() - startTime
+            val ssdOutputs: Array<EValue> = ssdModule?.forward(from(inputTensor))
+                ?: return DetectionResult("SSD: Forward pass returned null output")
+            // val reidOutput: Array<EValue> = reidModule?.forward(from(inputTensor))
+            //     ?: return DetectionResult("ReID: Forward pass returned null output")
+            val elapsedSsdTime = SystemClock.uptimeMillis() - startTime
 
             val targetBoxes = mutableListOf<TargetBox>()
             val topRecognitions = mutableListOf<Recognition>()
             val rawBoxes = mutableListOf<NmsBox>()
 
-            if (outputs.size >= 2) {
-                val boxesData = outputs[0].toTensor().dataAsFloatArray
-                val scoresData = outputs[1].toTensor().dataAsFloatArray
+            if (ssdOutputs.size >= 2) {
+                val boxesData = ssdOutputs[0].toTensor().dataAsFloatArray
+                val scoresData = ssdOutputs[1].toTensor().dataAsFloatArray
 
                 val numBoxes = boxesData.size / 4
                 val numClasses = if (numBoxes > 0) scoresData.size / numBoxes else 0
@@ -176,10 +217,10 @@ class Detector {
                     }
 
                     if (maxScore >= confidenceThreshold && maxClassId == 1) {
-                        val x1 = (boxesData[i * 4] / INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
-                        val y1 = (boxesData[i * 4 + 1] / INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
-                        val x2 = (boxesData[i * 4 + 2] / INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
-                        val y2 = (boxesData[i * 4 + 3] / INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
+                        val x1 = (boxesData[i * 4] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
+                        val y1 = (boxesData[i * 4 + 1] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
+                        val x2 = (boxesData[i * 4 + 2] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
+                        val y2 = (boxesData[i * 4 + 3] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
 
                         val rect = RectF(
                             min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)
@@ -189,8 +230,12 @@ class Detector {
                 }
             }
 
+            var elapsedReidTime = 0L
+
             if (rawBoxes.isNotEmpty()) {
                 val nmsFiltered = applyNMS(rawBoxes, iouThreshold)
+                val validBoxes = mutableListOf<TargetBox>()
+                
                 for (box in nmsFiltered) {
                     val rect = box.rect
                     val left = rect.left ?: 0.0
@@ -200,13 +245,41 @@ class Detector {
 
                     val boxArea = (right - left) * (bottom - top)
                     if (boxArea in 0.001..0.95) {
-                        targetBoxes.add(TargetBox(box.rect, box.label, box.score))
+                        validBoxes.add(TargetBox(box.rect, box.label, box.score))
                         topRecognitions.add(Recognition(box.classId, box.label, box.score))
-                        break // Gives single target, remove to enable multi-box
                     }
                 }
-            }
 
+                startTime = SystemClock.uptimeMillis()
+                if (validBoxes.isNotEmpty()) {
+                    if (targetFeature == null) {
+                        val firstBox = validBoxes.first()
+                        targetFeature = getReidFeature(bitmap, firstBox.rect)
+                        targetBoxes.add(firstBox)
+                    } else {
+                        var bestBox: TargetBox? = null
+                        var bestSim = -1.0f
+                        
+                        for (box in validBoxes) {
+                            val feature = getReidFeature(bitmap, box.rect)
+                            if (feature != null) {
+                                val sim = cosineSimilarity(targetFeature!!, feature)
+                                if (sim > bestSim) {
+                                    bestSim = sim
+                                    bestBox = box
+                                }
+                            }
+                        }
+                        
+                        if (bestBox != null) {
+                            targetBoxes.add(bestBox)
+                        } else {
+                            targetBoxes.add(validBoxes.first())
+                        }
+                    }
+                }
+                elapsedReidTime = SystemClock.uptimeMillis() - startTime
+            }
             // Fallback for placeholder models
             if (targetBoxes.isEmpty() && topRecognitions.isNotEmpty()) {
                 val top = topRecognitions[0]
@@ -220,9 +293,9 @@ class Detector {
 
 //            Should be 1 as long as cap is enabled
             Log.d(
-                TAG, "Detection completed in $elapsedTime ms, targets found: ${targetBoxes.size}"
+                TAG, "Detection completed in $elapsedSsdTime ms, targets found: ${targetBoxes.size}"
             )
-            return DetectionResult(targetBoxes, topRecognitions, elapsedTime)
+            return DetectionResult(targetBoxes, topRecognitions, elapsedSsdTime, elapsedReidTime)
         } catch (t: Throwable) {
             Log.e(TAG, "Error during detection: ${t.message}", t)
             return DetectionResult("Inference error: ${t.message}")
@@ -270,5 +343,47 @@ class Detector {
             }
         }
         return selected
+    }
+
+    private fun getReidFeature(bitmap: Bitmap, rect: RectF): FloatArray? {
+        val width = bitmap.width
+        val height = bitmap.height
+
+        val left = (max(0.0, rect.left ?: 0.0) * width).toInt()
+        val top = (max(0.0, rect.top ?: 0.0) * height).toInt()
+        val right = (min(1.0, rect.right ?: 1.0) * width).toInt()
+        val bottom = (min(1.0, rect.bottom ?: 1.0) * height).toInt()
+
+        if (right <= left || bottom <= top) return null
+
+        val crop = Bitmap.createBitmap(bitmap, left, top, right - left, bottom - top)
+        val scaledCrop = crop.scale(REID_WIDTH, REID_HEIGHT, true)
+
+        val inTensorBuffer = allocateFloatBuffer(3 * REID_WIDTH * REID_HEIGHT)
+        bitmapToFloatBuffer(scaledCrop, inTensorBuffer)
+
+        if (crop != bitmap) crop.recycle()
+        if (scaledCrop != bitmap && scaledCrop != crop) scaledCrop.recycle()
+
+        val inputTensor = fromBlob(
+            inTensorBuffer, longArrayOf(1, 3, REID_HEIGHT.toLong(), REID_WIDTH.toLong())
+        )
+
+        val reidOutputs = reidModule?.forward(from(inputTensor))
+        return if (reidOutputs != null && reidOutputs.isNotEmpty() && reidOutputs[0].isTensor) {
+            reidOutputs[0].toTensor().dataAsFloatArray
+        } else null
+    }
+
+    private fun cosineSimilarity(a: FloatArray, b: FloatArray): Float {
+        var dot = 0.0f
+        var normA = 0.0f
+        var normB = 0.0f
+        for (i in a.indices) {
+            dot += a[i] * b[i]
+            normA += a[i] * a[i]
+            normB += b[i] * b[i]
+        }
+        return (dot / (Math.sqrt(normA.toDouble()) * Math.sqrt(normB.toDouble()))).toFloat()
     }
 }
