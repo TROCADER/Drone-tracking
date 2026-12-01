@@ -35,12 +35,6 @@ class Detector {
     private var isReidLoaded: Boolean = false
     private var ssdModule: Module? = null
     private var reidModule: Module? = null
-    
-    private var targetFeature: FloatArray? = null
-
-    fun resetTarget() {
-        targetFeature = null
-    }
 
     fun setConfidenceThreshold(threshold: Float) {
         this.confidenceThreshold = threshold
@@ -132,17 +126,15 @@ class Detector {
         val targets: List<TargetBox>
         val topRecognitions: List<Recognition>
         val inferenceSsdTimeMs: Long
-        val inferenceReidTimeMs: Long
         val success: Boolean
         val errorMessage: String?
 
         constructor(
-            targets: List<TargetBox>?, topRecognitions: List<Recognition>?, inferenceSsdTimeMs: Long, inferenceReidTimeMs: Long
+            targets: List<TargetBox>?, topRecognitions: List<Recognition>?, inferenceSsdTimeMs: Long
         ) {
             this.targets = targets ?: emptyList()
             this.topRecognitions = topRecognitions ?: emptyList()
             this.inferenceSsdTimeMs = inferenceSsdTimeMs
-            this.inferenceReidTimeMs = inferenceReidTimeMs
             this.success = true
             this.errorMessage = null
         }
@@ -151,7 +143,6 @@ class Detector {
             this.targets = emptyList()
             this.topRecognitions = emptyList()
             this.inferenceSsdTimeMs = 0
-            this.inferenceReidTimeMs = 0
             this.success = false
             this.errorMessage = errorMessage
         }
@@ -185,12 +176,10 @@ class Detector {
                 inTensorBuffer, longArrayOf(1, 3, SSD_INPUT_SIZE.toLong(), SSD_INPUT_SIZE.toLong())
             )
 
-            var startTime = SystemClock.uptimeMillis()
+            val startTime = SystemClock.uptimeMillis()
 
             val ssdOutputs: Array<EValue> = ssdModule?.forward(from(inputTensor))
                 ?: return DetectionResult("SSD: Forward pass returned null output")
-            // val reidOutput: Array<EValue> = reidModule?.forward(from(inputTensor))
-            //     ?: return DetectionResult("ReID: Forward pass returned null output")
             val elapsedSsdTime = SystemClock.uptimeMillis() - startTime
 
             val targetBoxes = mutableListOf<TargetBox>()
@@ -230,8 +219,6 @@ class Detector {
                 }
             }
 
-            var elapsedReidTime = 0L
-
             if (rawBoxes.isNotEmpty()) {
                 val nmsFiltered = applyNMS(rawBoxes, iouThreshold)
                 val validBoxes = mutableListOf<TargetBox>()
@@ -250,35 +237,9 @@ class Detector {
                     }
                 }
 
-                startTime = SystemClock.uptimeMillis()
                 if (validBoxes.isNotEmpty()) {
-                    if (targetFeature == null) {
-                        val firstBox = validBoxes.first()
-                        targetFeature = getReidFeature(bitmap, firstBox.rect)
-                        targetBoxes.add(firstBox)
-                    } else {
-                        var bestBox: TargetBox? = null
-                        var bestSim = -1.0f
-                        
-                        for (box in validBoxes) {
-                            val feature = getReidFeature(bitmap, box.rect)
-                            if (feature != null) {
-                                val sim = cosineSimilarity(targetFeature!!, feature)
-                                if (sim > bestSim) {
-                                    bestSim = sim
-                                    bestBox = box
-                                }
-                            }
-                        }
-                        
-                        if (bestBox != null) {
-                            targetBoxes.add(bestBox)
-                        } else {
-                            targetBoxes.add(validBoxes.first())
-                        }
-                    }
+                    targetBoxes.addAll(validBoxes)
                 }
-                elapsedReidTime = SystemClock.uptimeMillis() - startTime
             }
             // Fallback for placeholder models
             if (targetBoxes.isEmpty() && topRecognitions.isNotEmpty()) {
@@ -295,7 +256,7 @@ class Detector {
             Log.d(
                 TAG, "Detection completed in $elapsedSsdTime ms, targets found: ${targetBoxes.size}"
             )
-            return DetectionResult(targetBoxes, topRecognitions, elapsedSsdTime, elapsedReidTime)
+            return DetectionResult(targetBoxes, topRecognitions, elapsedSsdTime)
         } catch (t: Throwable) {
             Log.e(TAG, "Error during detection: ${t.message}", t)
             return DetectionResult("Inference error: ${t.message}")
@@ -345,7 +306,7 @@ class Detector {
         return selected
     }
 
-    private fun getReidFeature(bitmap: Bitmap, rect: RectF): FloatArray? {
+    fun extractFeature(bitmap: Bitmap, rect: RectF): FloatArray? {
         val width = bitmap.width
         val height = bitmap.height
 
@@ -375,7 +336,7 @@ class Detector {
         } else null
     }
 
-    private fun cosineSimilarity(a: FloatArray, b: FloatArray): Float {
+    fun cosineSimilarity(a: FloatArray, b: FloatArray): Float {
         var dot = 0.0f
         var normA = 0.0f
         var normB = 0.0f

@@ -448,7 +448,6 @@ class CameraActivity : AppCompatActivity() {
             } else {
                 stopFrameCapture()
                 tracker.reset()
-                detector.resetTarget()
                 detectionOverlayView?.clear()
                 trackOverlayView?.clear()
                 tvSsdDetTime?.text = "Detection not running"
@@ -460,7 +459,6 @@ class CameraActivity : AppCompatActivity() {
             trackingActive = isChecked
             if (!isChecked) {
                 tracker.reset()
-                detector.resetTarget()
             }
         }
 
@@ -495,11 +493,12 @@ class CameraActivity : AppCompatActivity() {
             bitmap.copyPixelsFromBuffer(ByteBuffer.wrap(frameData, offset, length))
 
             val result = detector.detect(bitmap)
-            bitmap.recycle()
 
             val trackedTarget = if (trackingActive) {
                 tracker.track(
                     result.targets,
+                    bitmap,
+                    detector,
                     gimbalController?.lastCommandedGimbalPitchSpeed ?: 0.0,
                     gimbalController?.lastCommandedGimbalYawSpeed ?: 0.0,
                     gimbalController?.lastCommandedGimbalRollSpeed ?: 0.0
@@ -507,10 +506,12 @@ class CameraActivity : AppCompatActivity() {
             } else {
                 null
             }
+            bitmap.recycle()
 
             mainHandler.post {
                 ssdDetTime = result.inferenceSsdTimeMs
-                reidDetTime = result.inferenceReidTimeMs
+                reidDetTime = tracker.lastReidTimeMs
+
                 tvSsdDetTime?.text = "SSD Detection running: " + ssdDetTime + "ms"
                 tvReidDetTime?.text = "ReID Detection running: " + reidDetTime + "ms"
 
