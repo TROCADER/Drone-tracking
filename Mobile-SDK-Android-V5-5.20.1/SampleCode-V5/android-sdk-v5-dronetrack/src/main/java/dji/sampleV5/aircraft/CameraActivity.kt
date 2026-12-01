@@ -17,19 +17,15 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.graphics.createBitmap
-import dji.sdk.keyvalue.key.GimbalKey
-import dji.sdk.keyvalue.key.KeyTools
 import dji.sdk.keyvalue.value.common.ComponentIndexType
 import dji.sdk.keyvalue.value.common.EmptyMsg
-import dji.sdk.keyvalue.value.gimbal.CtrlInfo
-import dji.sdk.keyvalue.value.gimbal.GimbalSpeedRotation
 import dji.v5.common.callback.CommonCallbacks
 import dji.v5.common.error.IDJIError
-import dji.v5.manager.KeyManager
 import dji.v5.manager.datacenter.MediaDataCenter
 import dji.v5.manager.interfaces.ICameraStreamManager
 import dji.v5.manager.interfaces.ICameraStreamManager.AvailableCameraUpdatedListener
 import dji.sampleV5.aircraft.models.BasicAircraftControlVM
+import dji.sdk.keyvalue.value.gimbal.GimbalMode
 import dji.v5.ux.core.widget.fpv.FPVWidget
 import dji.v5.ux.util.ToastUtils
 import java.nio.ByteBuffer
@@ -106,7 +102,6 @@ class CameraActivity : AppCompatActivity() {
     private var tracker: Tracker = Tracker()
     private var gimbalController: GimbalController? = null
     private var detectionActive: Boolean = false
-    var trackingActive: Boolean = false
 
     val gimbal: ComponentIndexType = ComponentIndexType.LEFT_OR_MAIN
     private val mainHandler: Handler = Handler(Looper.getMainLooper())
@@ -163,13 +158,17 @@ class CameraActivity : AppCompatActivity() {
         }
 
         gimbalController = GimbalController(this)
+        gimbalController?.setGimbalMode(GimbalMode.FREE)
 
         detectionOverlayView = findViewById(R.id.detection_overlay)
         trackOverlayView = findViewById(R.id.track_overlay)
         trackOverlayView?.setColor(android.graphics.Color.GREEN)
 
+        // Not verified that async loading of the two models will work as intended
         Thread {
             detector.loadModel(applicationContext, "ssd")
+        }.start()
+        Thread {
             detector.loadModel(applicationContext, "reid")
         }.start()
 
@@ -501,8 +500,9 @@ class CameraActivity : AppCompatActivity() {
             val trackedTarget = if (trackingActive) {
                 tracker.track(
                     result.targets,
-                    gimbalController?.lastCommandedPitchSpeed ?: 0.0,
-                    gimbalController?.lastCommandedYawSpeed ?: 0.0
+                    gimbalController?.lastCommandedGimbalPitchSpeed ?: 0.0,
+                    gimbalController?.lastCommandedGimbalYawSpeed ?: 0.0,
+                    gimbalController?.lastCommandedGimbalRollSpeed ?: 0.0
                 )
             } else {
                 null
@@ -555,29 +555,18 @@ class CameraActivity : AppCompatActivity() {
         button?.setOnTouchListener { _, event ->
             when (event.action) {
                 MotionEvent.ACTION_DOWN -> {
-                    rotateGimbalBySpeed(pitchSpeed, yawSpeed)
+                    gimbalController?.rotateGimbalBySpeed(pitchSpeed, yawSpeed)
                     true
                 }
 
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                    rotateGimbalBySpeed(0.0, 0.0)
+                    gimbalController?.rotateGimbalBySpeed(0.0, 0.0)
                     true
                 }
 
                 else -> false
             }
         }
-    }
-
-    fun rotateGimbalBySpeed(pitchSpeed: Double, yawSpeed: Double, rollSpeed: Double = 0.0) {
-        val rotation = GimbalSpeedRotation(pitchSpeed, yawSpeed, rollSpeed, CtrlInfo())
-        KeyManager.getInstance().performAction(
-            KeyTools.createKey(GimbalKey.KeyRotateBySpeed, gimbal),
-            rotation,
-            object : CommonCallbacks.CompletionCallbackWithParam<EmptyMsg> {
-                override fun onSuccess(msg: EmptyMsg?) {}
-                override fun onFailure(error: IDJIError) {}
-            })
     }
 
     private fun setupPidTuneButton(

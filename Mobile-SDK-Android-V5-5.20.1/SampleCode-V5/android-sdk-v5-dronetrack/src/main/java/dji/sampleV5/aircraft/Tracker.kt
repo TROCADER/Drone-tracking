@@ -29,7 +29,8 @@ class Tracker {
     fun track(
         targets: List<TargetBox>,
         gimbalPitchSpeed: Double = 0.0,
-        gimbalYawSpeed: Double = 0.0
+        gimbalYawSpeed: Double = 0.0,
+        gimbalRollSpeed: Double = 0.0
     ): TargetBox? {
         val currentTimeMs = System.currentTimeMillis()
         val actualDt = if (lastTimeMs > 0) (currentTimeMs - lastTimeMs) / 1000.0 else 0.1

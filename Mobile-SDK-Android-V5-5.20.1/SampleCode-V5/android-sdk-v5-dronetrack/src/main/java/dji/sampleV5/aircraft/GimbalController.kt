@@ -1,163 +1,118 @@
 package dji.sampleV5.aircraft
 
 import android.util.Log
+import dji.sdk.keyvalue.key.GimbalKey
+import dji.sdk.keyvalue.key.KeyTools
 import dji.sdk.keyvalue.value.common.ComponentIndexType
 import dji.sdk.keyvalue.value.common.RectF
+import dji.sdk.keyvalue.value.gimbal.GimbalMode
+import dji.sdk.keyvalue.value.common.EmptyMsg
+import dji.sdk.keyvalue.value.gimbal.CtrlInfo
+import dji.sdk.keyvalue.value.gimbal.GimbalSpeedRotation
+import dji.v5.common.callback.CommonCallbacks
+import dji.v5.common.error.IDJIError
+import dji.v5.manager.KeyManager
 import kotlin.math.abs
 import kotlin.math.max
-import kotlin.math.min
 
 class GimbalController(val activity: CameraActivity) {
     private val TAG = "GimbalTrackingController"
 
-    val trackingActive: Boolean
-        get() = activity.trackingActive
-
     val gimbal: ComponentIndexType
         get() = activity.gimbal
 
-    val gimbalRefreshRate: Double = 10.0 // # Hz
+    private val refreshRate: Double = 10.0 // # Hz
 
-    val gimbalMaxDegPitchUp: Double = 80.0
-    val gimbalMaxDegPitchDown: Double = -135.0
+    private val maxDegPitchUp: Double = 80.0
+    private val maxDegPitchDown: Double = -135.0
 
-    val gimbalMaxDegRollLeft: Double = -135.0
-    val gimbalMaxDegRollRight: Double = 45.0
+    private val maxDegRollLeft: Double = -135.0
+    private val maxDegRollRight: Double = 45.0
 
-    val gimbalMaxDegYawLeft: Double = -30.0
-    val gimbalMaxDegYawRight: Double = 30.0
+    private val maxDegYawLeft: Double = -30.0
+    private val maxDegYawRight: Double = 30.0
 
-    private var gimbalMaxSpeed: Double = 100.0 // degrees/sec
-    private var maxIntegral: Double = 10.0
-    private var deadZone: Double = 0.015 // % of screen dimensions
+    private val maxSpeed: Double = 100.0 // degrees/sec
+    private val maxIntegral: Double = 10.0
+    private val deadZone: Double = 0.05 // % of screen dimensions
 
-    inner class PidController(
-        private var kp: Double,
-        private var ki: Double,
-        private var kd: Double,
-        private var maxOutput: Double,
-        private var maxIntegral: Double
-    ) {
-        private var prevError: Double = 0.0
-        private var integral: Double = 0.0
-        private var lastTimeMs: Long = 0
-
-        fun setGains(kp: Double, ki: Double, kd: Double) {
-            this.kp = kp
-            this.ki = ki
-            this.kd = kd
-        }
-
-        fun setMaxOutput(maxOutput: Double) {
-            this.maxOutput = maxOutput
-        }
-
-        fun setMaxIntegral(maxIntegral: Double) {
-            this.maxIntegral = maxIntegral
-        }
-
-        fun compute(error: Double, currentTimeMs: Long): Double {
-            var dt: Double = 1.0 / gimbalRefreshRate
-            if (lastTimeMs != 0L && currentTimeMs > lastTimeMs) {
-                dt = (currentTimeMs - lastTimeMs) / 1000.0
-            }
-            lastTimeMs = currentTimeMs
-
-            val pTerm = kp * error
-
-            integral += error * dt
-            integral = max(-maxIntegral, min(maxIntegral, integral))
-            val iTerm = ki * integral
-
-            val derivative = (error - prevError) / dt
-            prevError = error
-            val dTerm = kd * derivative
-
-            val output = pTerm + iTerm + dTerm
-            return max(-maxOutput, min(maxOutput, output))
-        }
-
-        fun reset() {
-            prevError = 0.0
-            integral = 0.0
-            lastTimeMs = 0
-        }
-    }
-
-    private val pidControllerPitch = PidController(100.0, 0.0, 0.0, gimbalMaxSpeed, maxIntegral)
-    private val pidControllerRoll = PidController(100.0, 0.0, 0.0, gimbalMaxSpeed, maxIntegral)
-    private val pidControllerYaw = PidController(100.0, 0.0, 0.0, gimbalMaxSpeed, maxIntegral)
+    private val pidControllerGimbalPitch = PidController(100.0, 0.0, 0.0, maxSpeed, maxIntegral, refreshRate)
+    private val pidControllerGimbalRoll = PidController(100.0, 0.0, 0.0, maxSpeed, maxIntegral, refreshRate)
+    private val pidControllerGimbalYaw = PidController(100.0, 0.0, 0.0, maxSpeed, maxIntegral, refreshRate)
 
     var kpPitch: Double = 100.0
         set(value) {
             field = max(0.0, value)
-            pidControllerPitch.setGains(field, kiPitch, kdPitch)
+            pidControllerGimbalPitch.setGains(field, kiPitch, kdPitch)
         }
     var kiPitch: Double = 0.0
         set(value) {
             field = max(0.0, value)
-            pidControllerPitch.setGains(kpPitch, field, kdPitch)
+            pidControllerGimbalPitch.setGains(kpPitch, field, kdPitch)
         }
     var kdPitch: Double = 0.0
         set(value) {
             field = max(0.0, value)
-            pidControllerPitch.setGains(kpPitch, kiPitch, field)
+            pidControllerGimbalPitch.setGains(kpPitch, kiPitch, field)
         }
 
     var kpRoll: Double = 100.0
         set(value) {
             field = max(0.0, value)
-            pidControllerRoll.setGains(field, kiRoll, kdRoll)
+            pidControllerGimbalRoll.setGains(field, kiRoll, kdRoll)
         }
     var kiRoll: Double = 0.0
         set(value) {
             field = max(0.0, value)
-            pidControllerRoll.setGains(kpRoll, field, kdRoll)
+            pidControllerGimbalRoll.setGains(kpRoll, field, kdRoll)
         }
     var kdRoll: Double = 0.0
         set(value) {
             field = max(0.0, value)
-            pidControllerRoll.setGains(kpRoll, kiRoll, field)
+            pidControllerGimbalRoll.setGains(kpRoll, kiRoll, field)
         }
 
     var kpYaw: Double = 100.0
         set(value) {
             field = max(0.0, value)
-            pidControllerYaw.setGains(field, kiYaw, kdYaw)
+            pidControllerGimbalYaw.setGains(field, kiYaw, kdYaw)
         }
     var kiYaw: Double = 0.0
         set(value) {
             field = max(0.0, value)
-            pidControllerYaw.setGains(kpYaw, field, kdYaw)
+            pidControllerGimbalYaw.setGains(kpYaw, field, kdYaw)
         }
     var kdYaw: Double = 0.0
         set(value) {
             field = max(0.0, value)
-            pidControllerYaw.setGains(kpYaw, kiYaw, field)
+            pidControllerGimbalYaw.setGains(kpYaw, kiYaw, field)
         }
 
     private var currentPitch: Double = 0.0
     private var currentYaw: Double = 0.0
     private var currentRoll: Double = 0.0
     
-    var lastCommandedPitchSpeed: Double = 0.0
+    var lastCommandedGimbalPitchSpeed: Double = 0.0
         private set
-    var lastCommandedYawSpeed: Double = 0.0
+    var lastCommandedGimbalYawSpeed: Double = 0.0
+        private set
+    var lastCommandedGimbalRollSpeed: Double = 0.0
         private set
 
     private var isGimbalStateValid = true
     private var lastRunTimestampMs: Long = 0L
 
     fun reset() {
-        pidControllerPitch.reset()
-        pidControllerRoll.reset()
-        pidControllerYaw.reset()
+        pidControllerGimbalPitch.reset()
+        pidControllerGimbalRoll.reset()
+        pidControllerGimbalYaw.reset()
     }
 
     private fun sendGimbalSpeed(pitchSpeed: Double, yawSpeed: Double, rollSpeed: Double) {
-        lastCommandedPitchSpeed = pitchSpeed
-        lastCommandedYawSpeed = yawSpeed
-        activity.rotateGimbalBySpeed(pitchSpeed, yawSpeed, rollSpeed)
+        lastCommandedGimbalPitchSpeed = pitchSpeed
+        lastCommandedGimbalYawSpeed = yawSpeed
+        lastCommandedGimbalRollSpeed = rollSpeed
+        this.rotateGimbalBySpeed(pitchSpeed, yawSpeed, rollSpeed)
     }
 
     @Synchronized
@@ -169,7 +124,7 @@ class GimbalController(val activity: CameraActivity) {
         // Rate limiting: enforce minimum 100 ms interval (10 Hz refresh rate)
         if (lastRunTimestampMs != 0L) {
             val timeSinceLastRun: Long = timestampMs - lastRunTimestampMs
-            val minIntervalMs: Double = 1000.0 / gimbalRefreshRate
+            val minIntervalMs: Double = 1000.0 / refreshRate
             if (timeSinceLastRun < minIntervalMs) {
                 return  // Only run PID loop 10 times a second
             }
@@ -199,38 +154,38 @@ class GimbalController(val activity: CameraActivity) {
         // Apply deadband (deadzone) filter: if target is within deadzone, stop movement on that axis
         var yawSpeed = 0.0
         if (abs(errorX) < deadZone) {
-            pidControllerYaw.reset()
+            pidControllerGimbalYaw.reset()
         } else {
             // error > 0 (target right of center) -> turn right (positive yawSpeed)
-            yawSpeed = pidControllerYaw.compute(errorX, timestampMs)
+            yawSpeed = pidControllerGimbalYaw.compute(errorX, timestampMs)
         }
 
         var pitchSpeed = 0.0
         if (abs(errorY) < deadZone) {
-            pidControllerPitch.reset()
+            pidControllerGimbalPitch.reset()
         } else {
             // error > 0 (target below center) -> pitch down (negative pitchSpeed)
-            pitchSpeed = pidControllerPitch.compute(-errorY, timestampMs)
+            pitchSpeed = pidControllerGimbalPitch.compute(-errorY, timestampMs)
         }
 
         if (isGimbalStateValid) {
-            if (currentPitch <= gimbalMaxDegPitchDown && pitchSpeed < 0.0) {
+            if (currentPitch <= maxDegPitchDown && pitchSpeed < 0.0) {
                 pitchSpeed = 0.0
-                pidControllerPitch.reset()
+                pidControllerGimbalPitch.reset()
                 Log.w(TAG, "Pitch lower physical limit reached ($currentPitch deg)")
-            } else if (currentPitch >= gimbalMaxDegPitchUp && pitchSpeed > 0.0) {
+            } else if (currentPitch >= maxDegPitchUp && pitchSpeed > 0.0) {
                 pitchSpeed = 0.0
-                pidControllerPitch.reset()
+                pidControllerGimbalPitch.reset()
                 Log.w(TAG, "Pitch upper physical limit reached ($currentPitch deg)")
             }
 
-            if (currentYaw <= gimbalMaxDegYawLeft && yawSpeed < 0.0) {
+            if (currentYaw <= maxDegYawLeft && yawSpeed < 0.0) {
                 yawSpeed = 0.0
-                pidControllerYaw.reset()
+                pidControllerGimbalYaw.reset()
                 Log.w(TAG, "Yaw left physical limit reached ($currentYaw deg)")
-            } else if (currentYaw >= gimbalMaxDegYawRight && yawSpeed > 0.0) {
+            } else if (currentYaw >= maxDegYawRight && yawSpeed > 0.0) {
                 yawSpeed = 0.0
-                pidControllerYaw.reset()
+                pidControllerGimbalYaw.reset()
                 Log.w(TAG, "Yaw right physical limit reached ($currentYaw deg)")
             }
         }
@@ -238,5 +193,36 @@ class GimbalController(val activity: CameraActivity) {
         sendGimbalSpeed(pitchSpeed, yawSpeed, 0.0)
     }
 
+    fun rotateGimbalBySpeed(pitchSpeed: Double, yawSpeed: Double, rollSpeed: Double = 0.0) {
+        val rotation = GimbalSpeedRotation(pitchSpeed, yawSpeed, rollSpeed, CtrlInfo())
+        KeyManager.getInstance().performAction(
+            KeyTools.createKey(GimbalKey.KeyRotateBySpeed, gimbal),
+            rotation,
+            object : CommonCallbacks.CompletionCallbackWithParam<EmptyMsg> {
+                override fun onSuccess(msg: EmptyMsg?) {}
+                override fun onFailure(error: IDJIError) {}
+            })
+    }
+
+    fun setGimbalMode(
+        mode: GimbalMode,
+        gimbalIndex: ComponentIndexType = ComponentIndexType.LEFT_OR_MAIN
+    ) {
+        val key = KeyTools.createKey(GimbalKey.KeyGimbalMode, gimbalIndex)
+
+        KeyManager.getInstance().setValue(
+            key,
+            mode,
+            object : CommonCallbacks.CompletionCallback {
+                override fun onSuccess() {
+                    Log.d("Gimbal", "Successfully set gimbal mode to $mode")
+                }
+
+                override fun onFailure(error: IDJIError) {
+                    Log.e("Gimbal", "Failed to set gimbal mode: ${error.description()}")
+                }
+            }
+        )
+    }
 
 }
