@@ -65,7 +65,7 @@
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <LinearLayout
-        android:id="@+id/pid_tune"
+        android:id="@+id/gimbal_pid_tune"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_alignParentTop="true"
@@ -76,40 +76,40 @@
         android:visibility="gone">
 
         <LinearLayout
-            android:id="@+id/pid_roll_tune_list"
+            android:id="@+id/gimbal_pid_roll_tune_list"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/pid_roll_text"
+                android:id="@+id/gimbal_pid_roll_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Roll"
                 android:textColor="#FFFFFF" />
 
             <LinearLayout
-                android:id="@+id/pid_roll_kp_tune"
+                android:id="@+id/gimbal_pid_roll_kp_tune"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/pid_roll_kp_text"
+                    android:id="@+id/gimbal_pid_roll_kp_text"
                     android:layout_width="50dp"
                     android:layout_height="wrap_content"
                     android:text="Kp: #"
                     android:textColor="#FFFFFF" />
 
                 <Button
-                    android:id="@+id/pid_roll_kp_decr"
+                    android:id="@+id/gimbal_pid_roll_kp_decr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="-" />
 
                 <Button
-                    android:id="@+id/pid_roll_kp_incr"
+                    android:id="@+id/gimbal_pid_roll_kp_incr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="+" />
@@ -117,27 +117,27 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/pid_roll_ki_tune"
+                android:id="@+id/gimbal_pid_roll_ki_tune"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/pid_roll_ki_text"
+                    android:id="@+id/gimbal_pid_roll_ki_text"
                     android:layout_width="50dp"
                     android:layout_height="wrap_content"
                     android:text="Ki: #"
                     android:textColor="#FFFFFF" />
 
                 <Button
-                    android:id="@+id/pid_roll_ki_decr"
+                    android:id="@+id/gimbal_pid_roll_ki_decr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="-" />
 
                 <Button
-                    android:id="@+id/pid_roll_ki_incr"
+                    android:id="@+id/gimbal_pid_roll_ki_incr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="+" />
@@ -145,27 +145,27 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/pid_roll_kd_tune"
+                android:id="@+id/gimbal_pid_roll_kd_tune"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/pid_roll_kd_text"
+                    android:id="@+id/gimbal_pid_roll_kd_text"
                     android:layout_width="50dp"
                     android:layout_height="wrap_content"
                     android:text="Kd: #"
                     android:textColor="#FFFFFF" />
 
                 <Button
-                    android:id="@+id/pid_roll_kd_decr"
+                    android:id="@+id/gimbal_pid_roll_kd_decr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="-" />
 
                 <Button
-                    android:id="@+id/pid_roll_kd_incr"
+                    android:id="@+id/gimbal_pid_roll_kd_incr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="+" />
@@ -174,40 +174,40 @@
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/pid_pitch_tune_list"
+            android:id="@+id/gimbal_pid_pitch_tune_list"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/pid_pitch_text"
+                android:id="@+id/gimbal_pid_pitch_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Pitch"
                 android:textColor="#FFFFFF" />
 
             <LinearLayout
-                android:id="@+id/pid_pitch_kp_tune"
+                android:id="@+id/gimbal_pid_pitch_kp_tune"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/pid_pitch_kp_text"
+                    android:id="@+id/gimbal_pid_pitch_kp_text"
                     android:layout_width="50dp"
                     android:layout_height="wrap_content"
                     android:text="Kp: #"
                     android:textColor="#FFFFFF" />
 
                 <Button
-                    android:id="@+id/pid_pitch_kp_decr"
+                    android:id="@+id/gimbal_pid_pitch_kp_decr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="-" />
 
                 <Button
-                    android:id="@+id/pid_pitch_kp_incr"
+                    android:id="@+id/gimbal_pid_pitch_kp_incr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="+" />
@@ -215,27 +215,27 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/pid_pitch_ki_tune"
+                android:id="@+id/gimbal_pid_pitch_ki_tune"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/pid_pitch_ki_text"
+                    android:id="@+id/gimbal_pid_pitch_ki_text"
                     android:layout_width="50dp"
                     android:layout_height="wrap_content"
                     android:text="Ki: #"
                     android:textColor="#FFFFFF" />
 
                 <Button
-                    android:id="@+id/pid_pitch_ki_decr"
+                    android:id="@+id/gimbal_pid_pitch_ki_decr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="-" />
 
                 <Button
-                    android:id="@+id/pid_pitch_ki_incr"
+                    android:id="@+id/gimbal_pid_pitch_ki_incr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="+" />
@@ -243,27 +243,27 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/pid_pitch_kd_tune"
+                android:id="@+id/gimbal_pid_pitch_kd_tune"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/pid_pitch_kd_text"
+                    android:id="@+id/gimbal_pid_pitch_kd_text"
                     android:layout_width="50dp"
                     android:layout_height="wrap_content"
                     android:text="Kd: #"
                     android:textColor="#FFFFFF" />
 
                 <Button
-                    android:id="@+id/pid_pitch_kd_decr"
+                    android:id="@+id/gimbal_pid_pitch_kd_decr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="-" />
 
                 <Button
-                    android:id="@+id/pid_pitch_kd_incr"
+                    android:id="@+id/gimbal_pid_pitch_kd_incr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="+" />
@@ -273,40 +273,40 @@
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/pid_yaw_tune_list"
+            android:id="@+id/gimbal_pid_yaw_tune_list"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
             <TextView
-                android:id="@+id/pid_yaw_text"
+                android:id="@+id/gimbal_pid_yaw_text"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="Yaw"
                 android:textColor="#FFFFFF" />
 
             <LinearLayout
-                android:id="@+id/pid_yaw_kp_tune"
+                android:id="@+id/gimbal_pid_yaw_kp_tune"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/pid_yaw_kp_text"
+                    android:id="@+id/gimbal_pid_yaw_kp_text"
                     android:layout_width="50dp"
                     android:layout_height="wrap_content"
                     android:text="Kp: #"
                     android:textColor="#FFFFFF" />
 
                 <Button
-                    android:id="@+id/pid_yaw_kp_decr"
+                    android:id="@+id/gimbal_pid_yaw_kp_decr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="-" />
 
                 <Button
-                    android:id="@+id/pid_yaw_kp_incr"
+                    android:id="@+id/gimbal_pid_yaw_kp_incr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="+" />
@@ -314,27 +314,27 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/pid_yaw_ki_tune"
+                android:id="@+id/gimbal_pid_yaw_ki_tune"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/pid_yaw_ki_text"
+                    android:id="@+id/gimbal_pid_yaw_ki_text"
                     android:layout_width="50dp"
                     android:layout_height="wrap_content"
                     android:text="Ki: #"
                     android:textColor="#FFFFFF" />
 
                 <Button
-                    android:id="@+id/pid_yaw_ki_decr"
+                    android:id="@+id/gimbal_pid_yaw_ki_decr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="-" />
 
                 <Button
-                    android:id="@+id/pid_yaw_ki_incr"
+                    android:id="@+id/gimbal_pid_yaw_ki_incr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="+" />
@@ -342,27 +342,335 @@
             </LinearLayout>
 
             <LinearLayout
-                android:id="@+id/pid_yaw_kd_tune"
+                android:id="@+id/gimbal_pid_yaw_kd_tune"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
-                    android:id="@+id/pid_yaw_kd_text"
+                    android:id="@+id/gimbal_pid_yaw_kd_text"
                     android:layout_width="50dp"
                     android:layout_height="wrap_content"
                     android:text="Kd: #"
                     android:textColor="#FFFFFF" />
 
                 <Button
-                    android:id="@+id/pid_yaw_kd_decr"
+                    android:id="@+id/gimbal_pid_yaw_kd_decr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="-" />
 
                 <Button
-                    android:id="@+id/pid_yaw_kd_incr"
+                    android:id="@+id/gimbal_pid_yaw_kd_incr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="+" />
+
+            </LinearLayout>
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <LinearLayout
+        android:id="@+id/translation_pid_tune"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentTop="true"
+        android:layout_alignParentEnd="true"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="10dp"
+        android:orientation="horizontal"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/translation_pid_roll_tune_list"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/translation_pid_roll_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Roll"
+                android:textColor="#FFFFFF" />
+
+            <LinearLayout
+                android:id="@+id/translation_pid_roll_kp_tune"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/translation_pid_roll_kp_text"
+                    android:layout_width="50dp"
+                    android:layout_height="wrap_content"
+                    android:text="Kp: #"
+                    android:textColor="#FFFFFF" />
+
+                <Button
+                    android:id="@+id/translation_pid_roll_kp_decr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="-" />
+
+                <Button
+                    android:id="@+id/translation_pid_roll_kp_incr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="+" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/translation_pid_roll_ki_tune"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/translation_pid_roll_ki_text"
+                    android:layout_width="50dp"
+                    android:layout_height="wrap_content"
+                    android:text="Ki: #"
+                    android:textColor="#FFFFFF" />
+
+                <Button
+                    android:id="@+id/translation_pid_roll_ki_decr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="-" />
+
+                <Button
+                    android:id="@+id/translation_pid_roll_ki_incr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="+" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/translation_pid_roll_kd_tune"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/translation_pid_roll_kd_text"
+                    android:layout_width="50dp"
+                    android:layout_height="wrap_content"
+                    android:text="Kd: #"
+                    android:textColor="#FFFFFF" />
+
+                <Button
+                    android:id="@+id/translation_pid_roll_kd_decr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="-" />
+
+                <Button
+                    android:id="@+id/translation_pid_roll_kd_incr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="+" />
+
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/translation_pid_pitch_tune_list"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/translation_pid_pitch_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Pitch"
+                android:textColor="#FFFFFF" />
+
+            <LinearLayout
+                android:id="@+id/translation_pid_pitch_kp_tune"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/translation_pid_pitch_kp_text"
+                    android:layout_width="50dp"
+                    android:layout_height="wrap_content"
+                    android:text="Kp: #"
+                    android:textColor="#FFFFFF" />
+
+                <Button
+                    android:id="@+id/translation_pid_pitch_kp_decr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="-" />
+
+                <Button
+                    android:id="@+id/translation_pid_pitch_kp_incr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="+" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/translation_pid_pitch_ki_tune"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/translation_pid_pitch_ki_text"
+                    android:layout_width="50dp"
+                    android:layout_height="wrap_content"
+                    android:text="Ki: #"
+                    android:textColor="#FFFFFF" />
+
+                <Button
+                    android:id="@+id/translation_pid_pitch_ki_decr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="-" />
+
+                <Button
+                    android:id="@+id/translation_pid_pitch_ki_incr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="+" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/translation_pid_pitch_kd_tune"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/translation_pid_pitch_kd_text"
+                    android:layout_width="50dp"
+                    android:layout_height="wrap_content"
+                    android:text="Kd: #"
+                    android:textColor="#FFFFFF" />
+
+                <Button
+                    android:id="@+id/translation_pid_pitch_kd_decr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="-" />
+
+                <Button
+                    android:id="@+id/translation_pid_pitch_kd_incr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="+" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/translation_pid_yaw_tune_list"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/translation_pid_yaw_text"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Yaw"
+                android:textColor="#FFFFFF" />
+
+            <LinearLayout
+                android:id="@+id/translation_pid_yaw_kp_tune"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/translation_pid_yaw_kp_text"
+                    android:layout_width="50dp"
+                    android:layout_height="wrap_content"
+                    android:text="Kp: #"
+                    android:textColor="#FFFFFF" />
+
+                <Button
+                    android:id="@+id/translation_pid_yaw_kp_decr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="-" />
+
+                <Button
+                    android:id="@+id/translation_pid_yaw_kp_incr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="+" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/translation_pid_yaw_ki_tune"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/translation_pid_yaw_ki_text"
+                    android:layout_width="50dp"
+                    android:layout_height="wrap_content"
+                    android:text="Ki: #"
+                    android:textColor="#FFFFFF" />
+
+                <Button
+                    android:id="@+id/translation_pid_yaw_ki_decr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="-" />
+
+                <Button
+                    android:id="@+id/translation_pid_yaw_ki_incr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="+" />
+
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/translation_pid_yaw_kd_tune"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/translation_pid_yaw_kd_text"
+                    android:layout_width="50dp"
+                    android:layout_height="wrap_content"
+                    android:text="Kd: #"
+                    android:textColor="#FFFFFF" />
+
+                <Button
+                    android:id="@+id/translation_pid_yaw_kd_decr"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="-" />
+
+                <Button
+                    android:id="@+id/translation_pid_yaw_kd_incr"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="+" />
@@ -484,6 +792,7 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/flight_control_layout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_above="@+id/bot_detection_bar"
@@ -507,29 +816,53 @@
     </LinearLayout>
 
     <LinearLayout
+        android:id="@+id/control_layout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_above="@+id/bot_detection_bar"
         android:layout_alignParentEnd="true"
         android:layout_marginEnd="10dp"
         android:layout_marginBottom="0dp"
-        android:orientation="horizontal">
+        android:orientation="vertical">
 
-        <Switch
-            android:id="@+id/gimbal_dpad_hide"
+        <LinearLayout
+            android:id="@+id/translation_control_layout"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Gimbal DPAD"
-            android:textColor="#FFFFFF" />
+            android:orientation="horizontal">
 
-        <Switch
-            android:id="@+id/pid_tune_hide"
+            <Switch
+                android:id="@+id/translation_pid_hide"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Translation PID Tune"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/gimbal_control_layout"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="PID Tune"
-            android:textColor="#FFFFFF" />
+            android:orientation="horizontal">
+
+            <Switch
+                android:id="@+id/gimbal_dpad_hide"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Gimbal DPAD"
+                android:textColor="#FFFFFF" />
+
+            <Switch
+                android:id="@+id/gimbal_pid_tune_hide"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Gimbal PID Tune"
+                android:textColor="#FFFFFF" />
+        </LinearLayout>
+
     </LinearLayout>
 
 </RelativeLayout>

@@ -36,10 +36,10 @@ class CameraActivity : AppCompatActivity() {
     private val basicAircraftControlVM = BasicAircraftControlVM()
     private var btnTakeOff: Button? = null
     private var btnLand: Button? = null
-    private var btnPitchUp: Button? = null
-    private var btnPitchDown: Button? = null
-    private var btnYawLeft: Button? = null
-    private var btnYawRight: Button? = null
+    private var btnGimbalPitchUp: Button? = null
+    private var btnGimbalPitchDown: Button? = null
+    private var btnGimbalYawLeft: Button? = null
+    private var btnGimbalYawRight: Button? = null
 
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     private var swtichToggleDetection: Switch? = null
@@ -48,7 +48,9 @@ class CameraActivity : AppCompatActivity() {
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     private var switchToggleMotionComp: Switch? = null
     @SuppressLint("UseSwitchCompatOrMaterialCode")
-    private var switchTogglePidTune: Switch? = null
+    private var switchGimbalTogglePidTune: Switch? = null
+    @SuppressLint("UseSwitchCompatOrMaterialCode")
+    private var switchTranslationTogglePidTune: Switch? = null
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     private var switchToggleGimbalDpad: Switch? = null
     private var tvSsdDetTime: TextView? = null
@@ -56,38 +58,71 @@ class CameraActivity : AppCompatActivity() {
     private var ssdDetTime: Long = 0L
     private var reidDetTime: Long = 0L
 
-    private var btnPidPitchKpIncrease: Button? = null;
-    private var btnPidPitchKpDecrease: Button? = null;
-    private var btnPidPitchKiIncrease: Button? = null;
-    private var btnPidPitchKiDecrease: Button? = null;
-    private var btnPidPitchKdIncrease: Button? = null;
-    private var btnPidPitchKdDecrease: Button? = null;
+    private var btnGimbalPidPitchKpIncrease: Button? = null;
+    private var btnGimbalPidPitchKpDecrease: Button? = null;
+    private var btnGimbalPidPitchKiIncrease: Button? = null;
+    private var btnGimbalPidPitchKiDecrease: Button? = null;
+    private var btnGimbalPidPitchKdIncrease: Button? = null;
+    private var btnGimbalPidPitchKdDecrease: Button? = null;
 
-    private var btnPidRollKpIncrease: Button? = null;
-    private var btnPidRollKpDecrease: Button? = null;
-    private var btnPidRollKiIncrease: Button? = null;
-    private var btnPidRollKiDecrease: Button? = null;
-    private var btnPidRollKdIncrease: Button? = null;
-    private var btnPidRollKdDecrease: Button? = null;
+    private var btnGimbalPidRollKpIncrease: Button? = null;
+    private var btnGimbalPidRollKpDecrease: Button? = null;
+    private var btnGimbalPidRollKiIncrease: Button? = null;
+    private var btnGimbalPidRollKiDecrease: Button? = null;
+    private var btnGimbalPidRollKdIncrease: Button? = null;
+    private var btnGimbalPidRollKdDecrease: Button? = null;
 
-    private var btnPidYawKpIncrease: Button? = null;
-    private var btnPidYawKpDecrease: Button? = null;
-    private var btnPidYawKiIncrease: Button? = null;
-    private var btnPidYawKiDecrease: Button? = null;
-    private var btnPidYawKdIncrease: Button? = null;
-    private var btnPidYawKdDecrease: Button? = null;
+    private var btnGimbalPidYawKpIncrease: Button? = null;
+    private var btnGimbalPidYawKpDecrease: Button? = null;
+    private var btnGimbalPidYawKiIncrease: Button? = null;
+    private var btnGimbalPidYawKiDecrease: Button? = null;
+    private var btnGimbalPidYawKdIncrease: Button? = null;
+    private var btnGimbalPidYawKdDecrease: Button? = null;
 
-    private var tvPidPitchKp: TextView? = null
-    private var tvPidPitchKi: TextView? = null
-    private var tvPidPitchKd: TextView? = null
+    private var tvGimbalPidPitchKp: TextView? = null
+    private var tvGimbalPidPitchKi: TextView? = null
+    private var tvGimbalPidPitchKd: TextView? = null
 
-    private var tvPidRollKp: TextView? = null
-    private var tvPidRollKi: TextView? = null
-    private var tvPidRollKd: TextView? = null
+    private var tvGimbalPidRollKp: TextView? = null
+    private var tvGimbalPidRollKi: TextView? = null
+    private var tvGimbalPidRollKd: TextView? = null
 
-    private var tvPidYawKp: TextView? = null
-    private var tvPidYawKi: TextView? = null
-    private var tvPidYawKd: TextView? = null
+    private var tvGimbalPidYawKp: TextView? = null
+    private var tvGimbalPidYawKi: TextView? = null
+    private var tvGimbalPidYawKd: TextView? = null
+
+    private var btnTranslationPidPitchKpIncrease: Button? = null;
+    private var btnTranslationPidPitchKpDecrease: Button? = null;
+    private var btnTranslationPidPitchKiIncrease: Button? = null;
+    private var btnTranslationPidPitchKiDecrease: Button? = null;
+    private var btnTranslationPidPitchKdIncrease: Button? = null;
+    private var btnTranslationPidPitchKdDecrease: Button? = null;
+
+    private var btnTranslationPidRollKpIncrease: Button? = null;
+    private var btnTranslationPidRollKpDecrease: Button? = null;
+    private var btnTranslationPidRollKiIncrease: Button? = null;
+    private var btnTranslationPidRollKiDecrease: Button? = null;
+    private var btnTranslationPidRollKdIncrease: Button? = null;
+    private var btnTranslationPidRollKdDecrease: Button? = null;
+
+    private var btnTranslationPidYawKpIncrease: Button? = null;
+    private var btnTranslationPidYawKpDecrease: Button? = null;
+    private var btnTranslationPidYawKiIncrease: Button? = null;
+    private var btnTranslationPidYawKiDecrease: Button? = null;
+    private var btnTranslationPidYawKdIncrease: Button? = null;
+    private var btnTranslationPidYawKdDecrease: Button? = null;
+
+    private var tvTranslationPidPitchKp: TextView? = null
+    private var tvTranslationPidPitchKi: TextView? = null
+    private var tvTranslationPidPitchKd: TextView? = null
+
+    private var tvTranslationPidRollKp: TextView? = null
+    private var tvTranslationPidRollKi: TextView? = null
+    private var tvTranslationPidRollKd: TextView? = null
+
+    private var tvTranslationPidYawKp: TextView? = null
+    private var tvTranslationPidYawKi: TextView? = null
+    private var tvTranslationPidYawKd: TextView? = null
 
     private var tvConfidence: TextView? = null
     private var tvIou: TextView? = null
@@ -96,11 +131,13 @@ class CameraActivity : AppCompatActivity() {
 
     private var detectionOverlayView: DetectionOverlay? = null
     private var trackOverlayView: DetectionOverlay? = null
-    private var linlayPidTune: LinearLayout? = null
+    private var linlayGimbalPidTune: LinearLayout? = null
+    private var linlayTranslationPidTune: LinearLayout? = null
     private var constlayGimbalDpad: ConstraintLayout? = null
     private var detector: Detector = Detector()
     private var tracker: Tracker = Tracker()
     private var gimbalController: GimbalController? = null
+    private var translationController: TranslationController? = null
     private var detectionActive: Boolean = false
 
     val gimbal: ComponentIndexType = ComponentIndexType.LEFT_OR_MAIN
@@ -160,6 +197,8 @@ class CameraActivity : AppCompatActivity() {
         gimbalController = GimbalController(this)
         gimbalController?.setGimbalMode(GimbalMode.FREE)
 
+        translationController = TranslationController(this)
+
         detectionOverlayView = findViewById(R.id.detection_overlay)
         trackOverlayView = findViewById(R.id.track_overlay)
         trackOverlayView?.setColor(android.graphics.Color.GREEN)
@@ -182,21 +221,24 @@ class CameraActivity : AppCompatActivity() {
             availableCameraUpdatedListener
         )
 
-        btnPitchUp = findViewById(R.id.gim_pitchup)
-        btnPitchDown = findViewById(R.id.gim_pitchdown)
-        btnYawLeft = findViewById(R.id.gim_yawleft)
-        btnYawRight = findViewById(R.id.gim_yawright)
+        btnGimbalPitchUp = findViewById(R.id.gim_pitchup)
+        btnGimbalPitchDown = findViewById(R.id.gim_pitchdown)
+        btnGimbalYawLeft = findViewById(R.id.gim_yawleft)
+        btnGimbalYawRight = findViewById(R.id.gim_yawright)
 
         switchToggleTracking = findViewById(R.id.enable_track)
         swtichToggleDetection = findViewById(R.id.enable_det)
         tvSsdDetTime = findViewById(R.id.det_ssd_time_text)
         tvReidDetTime = findViewById(R.id.det_reid_time_text)
 
-        switchTogglePidTune = findViewById(R.id.pid_tune_hide)
-        linlayPidTune = findViewById(R.id.pid_tune)
+        switchGimbalTogglePidTune = findViewById(R.id.gimbal_pid_tune_hide)
+        linlayGimbalPidTune = findViewById(R.id.gimbal_pid_tune)
 
         switchToggleGimbalDpad = findViewById(R.id.gimbal_dpad_hide)
         constlayGimbalDpad = findViewById(R.id.gimbal_dpad)
+
+        switchTranslationTogglePidTune = findViewById(R.id.translation_pid_hide)
+        linlayTranslationPidTune = findViewById(R.id.translation_pid_tune)
 
         switchToggleMotionComp = findViewById(R.id.enable_motioncomp)
 
@@ -206,83 +248,83 @@ class CameraActivity : AppCompatActivity() {
         tvConfidence = findViewById(R.id.conf_slider_text)
         tvIou = findViewById(R.id.iou_slider_text)
 
-        btnPidPitchKpIncrease = findViewById(R.id.pid_pitch_kp_incr)
-        btnPidPitchKpDecrease = findViewById(R.id.pid_pitch_kp_decr)
-        btnPidPitchKiIncrease = findViewById(R.id.pid_pitch_ki_incr)
-        btnPidPitchKiDecrease = findViewById(R.id.pid_pitch_ki_decr)
-        btnPidPitchKdIncrease = findViewById(R.id.pid_pitch_kd_incr)
-        btnPidPitchKdDecrease = findViewById(R.id.pid_pitch_kd_decr)
+        btnGimbalPidPitchKpIncrease = findViewById(R.id.gimbal_pid_pitch_kp_incr)
+        btnGimbalPidPitchKpDecrease = findViewById(R.id.gimbal_pid_pitch_kp_decr)
+        btnGimbalPidPitchKiIncrease = findViewById(R.id.gimbal_pid_pitch_ki_incr)
+        btnGimbalPidPitchKiDecrease = findViewById(R.id.gimbal_pid_pitch_ki_decr)
+        btnGimbalPidPitchKdIncrease = findViewById(R.id.gimbal_pid_pitch_kd_incr)
+        btnGimbalPidPitchKdDecrease = findViewById(R.id.gimbal_pid_pitch_kd_decr)
 
-        btnPidRollKpIncrease = findViewById(R.id.pid_roll_kp_incr)
-        btnPidRollKpDecrease = findViewById(R.id.pid_roll_kp_decr)
-        btnPidRollKiIncrease = findViewById(R.id.pid_roll_ki_incr)
-        btnPidRollKiDecrease = findViewById(R.id.pid_roll_ki_decr)
-        btnPidRollKdIncrease = findViewById(R.id.pid_roll_kd_incr)
-        btnPidRollKdDecrease = findViewById(R.id.pid_roll_kd_decr)
+        btnGimbalPidRollKpIncrease = findViewById(R.id.gimbal_pid_roll_kp_incr)
+        btnGimbalPidRollKpDecrease = findViewById(R.id.gimbal_pid_roll_kp_decr)
+        btnGimbalPidRollKiIncrease = findViewById(R.id.gimbal_pid_roll_ki_incr)
+        btnGimbalPidRollKiDecrease = findViewById(R.id.gimbal_pid_roll_ki_decr)
+        btnGimbalPidRollKdIncrease = findViewById(R.id.gimbal_pid_roll_kd_incr)
+        btnGimbalPidRollKdDecrease = findViewById(R.id.gimbal_pid_roll_kd_decr)
 
-        btnPidYawKpIncrease = findViewById(R.id.pid_yaw_kp_incr)
-        btnPidYawKpDecrease = findViewById(R.id.pid_yaw_kp_decr)
-        btnPidYawKiIncrease = findViewById(R.id.pid_yaw_ki_incr)
-        btnPidYawKiDecrease = findViewById(R.id.pid_yaw_ki_decr)
-        btnPidYawKdIncrease = findViewById(R.id.pid_yaw_kd_incr)
-        btnPidYawKdDecrease = findViewById(R.id.pid_yaw_kd_decr)
+        btnGimbalPidYawKpIncrease = findViewById(R.id.gimbal_pid_yaw_kp_incr)
+        btnGimbalPidYawKpDecrease = findViewById(R.id.gimbal_pid_yaw_kp_decr)
+        btnGimbalPidYawKiIncrease = findViewById(R.id.gimbal_pid_yaw_ki_incr)
+        btnGimbalPidYawKiDecrease = findViewById(R.id.gimbal_pid_yaw_ki_decr)
+        btnGimbalPidYawKdIncrease = findViewById(R.id.gimbal_pid_yaw_kd_incr)
+        btnGimbalPidYawKdDecrease = findViewById(R.id.gimbal_pid_yaw_kd_decr)
 
-        tvPidPitchKp = findViewById(R.id.pid_pitch_kp_text)
-        tvPidPitchKi = findViewById(R.id.pid_pitch_ki_text)
-        tvPidPitchKd = findViewById(R.id.pid_pitch_kd_text)
+        tvGimbalPidPitchKp = findViewById(R.id.gimbal_pid_pitch_kp_text)
+        tvGimbalPidPitchKi = findViewById(R.id.gimbal_pid_pitch_ki_text)
+        tvGimbalPidPitchKd = findViewById(R.id.gimbal_pid_pitch_kd_text)
 
-        tvPidRollKp = findViewById(R.id.pid_roll_kp_text)
-        tvPidRollKi = findViewById(R.id.pid_roll_ki_text)
-        tvPidRollKd = findViewById(R.id.pid_roll_kd_text)
+        tvGimbalPidRollKp = findViewById(R.id.gimbal_pid_roll_kp_text)
+        tvGimbalPidRollKi = findViewById(R.id.gimbal_pid_roll_ki_text)
+        tvGimbalPidRollKd = findViewById(R.id.gimbal_pid_roll_kd_text)
 
-        tvPidYawKp = findViewById(R.id.pid_yaw_kp_text)
-        tvPidYawKi = findViewById(R.id.pid_yaw_ki_text)
-        tvPidYawKd = findViewById(R.id.pid_yaw_kd_text)
+        tvGimbalPidYawKp = findViewById(R.id.gimbal_pid_yaw_kp_text)
+        tvGimbalPidYawKi = findViewById(R.id.gimbal_pid_yaw_ki_text)
+        tvGimbalPidYawKd = findViewById(R.id.gimbal_pid_yaw_kd_text)
 
         // Pitch
         setupPidTuneButton(
-            btnPidPitchKpIncrease,
-            tvPidPitchKp,
+            btnGimbalPidPitchKpIncrease,
+            tvGimbalPidPitchKp,
             "Kp",
             { gimbalController?.kpPitch ?: 100.0 },
             { gimbalController?.kpPitch = it },
             5.0
         )
         setupPidTuneButton(
-            btnPidPitchKpDecrease,
-            tvPidPitchKp,
+            btnGimbalPidPitchKpDecrease,
+            tvGimbalPidPitchKp,
             "Kp",
             { gimbalController?.kpPitch ?: 100.0 },
             { gimbalController?.kpPitch = it },
             -5.0
         )
         setupPidTuneButton(
-            btnPidPitchKiIncrease,
-            tvPidPitchKi,
+            btnGimbalPidPitchKiIncrease,
+            tvGimbalPidPitchKi,
             "Ki",
             { gimbalController?.kiPitch ?: 0.0 },
             { gimbalController?.kiPitch = it },
             0.1
         )
         setupPidTuneButton(
-            btnPidPitchKiDecrease,
-            tvPidPitchKi,
+            btnGimbalPidPitchKiDecrease,
+            tvGimbalPidPitchKi,
             "Ki",
             { gimbalController?.kiPitch ?: 0.0 },
             { gimbalController?.kiPitch = it },
             -0.1
         )
         setupPidTuneButton(
-            btnPidPitchKdIncrease,
-            tvPidPitchKd,
+            btnGimbalPidPitchKdIncrease,
+            tvGimbalPidPitchKd,
             "Kd",
             { gimbalController?.kdPitch ?: 0.0 },
             { gimbalController?.kdPitch = it },
             1.0
         )
         setupPidTuneButton(
-            btnPidPitchKdDecrease,
-            tvPidPitchKd,
+            btnGimbalPidPitchKdDecrease,
+            tvGimbalPidPitchKd,
             "Kd",
             { gimbalController?.kdPitch ?: 0.0 },
             { gimbalController?.kdPitch = it },
@@ -291,48 +333,48 @@ class CameraActivity : AppCompatActivity() {
 
         // Roll
         setupPidTuneButton(
-            btnPidRollKpIncrease,
-            tvPidRollKp,
+            btnGimbalPidRollKpIncrease,
+            tvGimbalPidRollKp,
             "Kp",
             { gimbalController?.kpRoll ?: 100.0 },
             { gimbalController?.kpRoll = it },
             5.0
         )
         setupPidTuneButton(
-            btnPidRollKpDecrease,
-            tvPidRollKp,
+            btnGimbalPidRollKpDecrease,
+            tvGimbalPidRollKp,
             "Kp",
             { gimbalController?.kpRoll ?: 100.0 },
             { gimbalController?.kpRoll = it },
             -5.0
         )
         setupPidTuneButton(
-            btnPidRollKiIncrease,
-            tvPidRollKi,
+            btnGimbalPidRollKiIncrease,
+            tvGimbalPidRollKi,
             "Ki",
             { gimbalController?.kiRoll ?: 0.0 },
             { gimbalController?.kiRoll = it },
             0.1
         )
         setupPidTuneButton(
-            btnPidRollKiDecrease,
-            tvPidRollKi,
+            btnGimbalPidRollKiDecrease,
+            tvGimbalPidRollKi,
             "Ki",
             { gimbalController?.kiRoll ?: 0.0 },
             { gimbalController?.kiRoll = it },
             -0.1
         )
         setupPidTuneButton(
-            btnPidRollKdIncrease,
-            tvPidRollKd,
+            btnGimbalPidRollKdIncrease,
+            tvGimbalPidRollKd,
             "Kd",
             { gimbalController?.kdRoll ?: 0.0 },
             { gimbalController?.kdRoll = it },
             1.0
         )
         setupPidTuneButton(
-            btnPidRollKdDecrease,
-            tvPidRollKd,
+            btnGimbalPidRollKdDecrease,
+            tvGimbalPidRollKd,
             "Kd",
             { gimbalController?.kdRoll ?: 0.0 },
             { gimbalController?.kdRoll = it },
@@ -341,58 +383,241 @@ class CameraActivity : AppCompatActivity() {
 
         // Yaw
         setupPidTuneButton(
-            btnPidYawKpIncrease,
-            tvPidYawKp,
+            btnGimbalPidYawKpIncrease,
+            tvGimbalPidYawKp,
             "Kp",
             { gimbalController?.kpYaw ?: 100.0 },
             { gimbalController?.kpYaw = it },
             5.0
         )
         setupPidTuneButton(
-            btnPidYawKpDecrease,
-            tvPidYawKp,
+            btnGimbalPidYawKpDecrease,
+            tvGimbalPidYawKp,
             "Kp",
             { gimbalController?.kpYaw ?: 100.0 },
             { gimbalController?.kpYaw = it },
             -5.0
         )
         setupPidTuneButton(
-            btnPidYawKiIncrease,
-            tvPidYawKi,
+            btnGimbalPidYawKiIncrease,
+            tvGimbalPidYawKi,
             "Ki",
             { gimbalController?.kiYaw ?: 0.0 },
             { gimbalController?.kiYaw = it },
             0.1
         )
         setupPidTuneButton(
-            btnPidYawKiDecrease,
-            tvPidYawKi,
+            btnGimbalPidYawKiDecrease,
+            tvGimbalPidYawKi,
             "Ki",
             { gimbalController?.kiYaw ?: 0.0 },
             { gimbalController?.kiYaw = it },
             -0.1
         )
         setupPidTuneButton(
-            btnPidYawKdIncrease,
-            tvPidYawKd,
+            btnGimbalPidYawKdIncrease,
+            tvGimbalPidYawKd,
             "Kd",
             { gimbalController?.kdYaw ?: 0.0 },
             { gimbalController?.kdYaw = it },
             1.0
         )
         setupPidTuneButton(
-            btnPidYawKdDecrease,
-            tvPidYawKd,
+            btnGimbalPidYawKdDecrease,
+            tvGimbalPidYawKd,
             "Kd",
             { gimbalController?.kdYaw ?: 0.0 },
             { gimbalController?.kdYaw = it },
             -1.0
         )
 
-        setupGimbalButton(btnPitchUp, pitchSpeed = 15.0, yawSpeed = 0.0)
-        setupGimbalButton(btnPitchDown, pitchSpeed = -15.0, yawSpeed = 0.0)
-        setupGimbalButton(btnYawLeft, pitchSpeed = 0.0, yawSpeed = -15.0)
-        setupGimbalButton(btnYawRight, pitchSpeed = 0.0, yawSpeed = 15.0)
+        btnGimbalPidPitchKpIncrease = findViewById(R.id.gimbal_pid_pitch_kp_incr)
+        btnGimbalPidPitchKpDecrease = findViewById(R.id.gimbal_pid_pitch_kp_decr)
+        btnGimbalPidPitchKiIncrease = findViewById(R.id.gimbal_pid_pitch_ki_incr)
+        btnGimbalPidPitchKiDecrease = findViewById(R.id.gimbal_pid_pitch_ki_decr)
+        btnGimbalPidPitchKdIncrease = findViewById(R.id.gimbal_pid_pitch_kd_incr)
+        btnGimbalPidPitchKdDecrease = findViewById(R.id.gimbal_pid_pitch_kd_decr)
+
+        btnGimbalPidRollKpIncrease = findViewById(R.id.gimbal_pid_roll_kp_incr)
+        btnGimbalPidRollKpDecrease = findViewById(R.id.gimbal_pid_roll_kp_decr)
+        btnGimbalPidRollKiIncrease = findViewById(R.id.gimbal_pid_roll_ki_incr)
+        btnGimbalPidRollKiDecrease = findViewById(R.id.gimbal_pid_roll_ki_decr)
+        btnGimbalPidRollKdIncrease = findViewById(R.id.gimbal_pid_roll_kd_incr)
+        btnGimbalPidRollKdDecrease = findViewById(R.id.gimbal_pid_roll_kd_decr)
+
+        btnGimbalPidYawKpIncrease = findViewById(R.id.gimbal_pid_yaw_kp_incr)
+        btnGimbalPidYawKpDecrease = findViewById(R.id.gimbal_pid_yaw_kp_decr)
+        btnGimbalPidYawKiIncrease = findViewById(R.id.gimbal_pid_yaw_ki_incr)
+        btnGimbalPidYawKiDecrease = findViewById(R.id.gimbal_pid_yaw_ki_decr)
+        btnGimbalPidYawKdIncrease = findViewById(R.id.gimbal_pid_yaw_kd_incr)
+        btnGimbalPidYawKdDecrease = findViewById(R.id.gimbal_pid_yaw_kd_decr)
+
+        tvGimbalPidPitchKp = findViewById(R.id.gimbal_pid_pitch_kp_text)
+        tvGimbalPidPitchKi = findViewById(R.id.gimbal_pid_pitch_ki_text)
+        tvGimbalPidPitchKd = findViewById(R.id.gimbal_pid_pitch_kd_text)
+
+        tvGimbalPidRollKp = findViewById(R.id.gimbal_pid_roll_kp_text)
+        tvGimbalPidRollKi = findViewById(R.id.gimbal_pid_roll_ki_text)
+        tvGimbalPidRollKd = findViewById(R.id.gimbal_pid_roll_kd_text)
+
+        tvGimbalPidYawKp = findViewById(R.id.gimbal_pid_yaw_kp_text)
+        tvGimbalPidYawKi = findViewById(R.id.gimbal_pid_yaw_ki_text)
+        tvGimbalPidYawKd = findViewById(R.id.gimbal_pid_yaw_kd_text)
+
+        // Pitch
+        setupPidTuneButton(
+            btnTranslationPidPitchKpIncrease,
+            tvTranslationPidPitchKp,
+            "Kp",
+            { translationController?.kpPitch ?: 100.0 },
+            { translationController?.kpPitch = it },
+            5.0
+        )
+        setupPidTuneButton(
+            btnTranslationPidPitchKpDecrease,
+            tvTranslationPidPitchKp,
+            "Kp",
+            { translationController?.kpPitch ?: 100.0 },
+            { translationController?.kpPitch = it },
+            -5.0
+        )
+        setupPidTuneButton(
+            btnTranslationPidPitchKiIncrease,
+            tvTranslationPidPitchKi,
+            "Ki",
+            { translationController?.kiPitch ?: 0.0 },
+            { translationController?.kiPitch = it },
+            0.1
+        )
+        setupPidTuneButton(
+            btnTranslationPidPitchKiDecrease,
+            tvTranslationPidPitchKi,
+            "Ki",
+            { translationController?.kiPitch ?: 0.0 },
+            { translationController?.kiPitch = it },
+            -0.1
+        )
+        setupPidTuneButton(
+            btnTranslationPidPitchKdIncrease,
+            tvTranslationPidPitchKd,
+            "Kd",
+            { translationController?.kdPitch ?: 0.0 },
+            { translationController?.kdPitch = it },
+            1.0
+        )
+        setupPidTuneButton(
+            btnTranslationPidPitchKdDecrease,
+            tvTranslationPidPitchKd,
+            "Kd",
+            { translationController?.kdPitch ?: 0.0 },
+            { translationController?.kdPitch = it },
+            -1.0
+        )
+
+        // Roll
+        setupPidTuneButton(
+            btnTranslationPidRollKpIncrease,
+            tvTranslationPidRollKp,
+            "Kp",
+            { translationController?.kpRoll ?: 100.0 },
+            { translationController?.kpRoll = it },
+            5.0
+        )
+        setupPidTuneButton(
+            btnTranslationPidRollKpDecrease,
+            tvTranslationPidRollKp,
+            "Kp",
+            { translationController?.kpRoll ?: 100.0 },
+            { translationController?.kpRoll = it },
+            -5.0
+        )
+        setupPidTuneButton(
+            btnTranslationPidRollKiIncrease,
+            tvTranslationPidRollKi,
+            "Ki",
+            { translationController?.kiRoll ?: 0.0 },
+            { translationController?.kiRoll = it },
+            0.1
+        )
+        setupPidTuneButton(
+            btnTranslationPidRollKiDecrease,
+            tvTranslationPidRollKi,
+            "Ki",
+            { translationController?.kiRoll ?: 0.0 },
+            { translationController?.kiRoll = it },
+            -0.1
+        )
+        setupPidTuneButton(
+            btnTranslationPidRollKdIncrease,
+            tvTranslationPidRollKd,
+            "Kd",
+            { translationController?.kdRoll ?: 0.0 },
+            { translationController?.kdRoll = it },
+            1.0
+        )
+        setupPidTuneButton(
+            btnTranslationPidRollKdDecrease,
+            tvTranslationPidRollKd,
+            "Kd",
+            { translationController?.kdRoll ?: 0.0 },
+            { translationController?.kdRoll = it },
+            -1.0
+        )
+
+        // Yaw
+        setupPidTuneButton(
+            btnTranslationPidYawKpIncrease,
+            tvTranslationPidYawKp,
+            "Kp",
+            { translationController?.kpYaw ?: 100.0 },
+            { translationController?.kpYaw = it },
+            5.0
+        )
+        setupPidTuneButton(
+            btnTranslationPidYawKpDecrease,
+            tvTranslationPidYawKp,
+            "Kp",
+            { translationController?.kpYaw ?: 100.0 },
+            { translationController?.kpYaw = it },
+            -5.0
+        )
+        setupPidTuneButton(
+            btnTranslationPidYawKiIncrease,
+            tvTranslationPidYawKi,
+            "Ki",
+            { translationController?.kiYaw ?: 0.0 },
+            { translationController?.kiYaw = it },
+            0.1
+        )
+        setupPidTuneButton(
+            btnTranslationPidYawKiDecrease,
+            tvTranslationPidYawKi,
+            "Ki",
+            { translationController?.kiYaw ?: 0.0 },
+            { translationController?.kiYaw = it },
+            -0.1
+        )
+        setupPidTuneButton(
+            btnTranslationPidYawKdIncrease,
+            tvTranslationPidYawKd,
+            "Kd",
+            { translationController?.kdYaw ?: 0.0 },
+            { translationController?.kdYaw = it },
+            1.0
+        )
+        setupPidTuneButton(
+            btnTranslationPidYawKdDecrease,
+            tvTranslationPidYawKd,
+            "Kd",
+            { translationController?.kdYaw ?: 0.0 },
+            { translationController?.kdYaw = it },
+            -1.0
+        )
+
+        setupGimbalButton(btnGimbalPitchUp, pitchSpeed = 15.0, yawSpeed = 0.0)
+        setupGimbalButton(btnGimbalPitchDown, pitchSpeed = -15.0, yawSpeed = 0.0)
+        setupGimbalButton(btnGimbalYawLeft, pitchSpeed = 0.0, yawSpeed = -15.0)
+        setupGimbalButton(btnGimbalYawRight, pitchSpeed = 0.0, yawSpeed = 15.0)
 
         if (seekBarConfidence != null) {
             seekBarConfidence!!.setOnSeekBarChangeListener(object :
@@ -466,12 +691,21 @@ class CameraActivity : AppCompatActivity() {
             tracker.motionCompActive = isChecked
         }
 
-        linlayPidTune?.visibility = if (switchTogglePidTune?.isChecked == true) View.VISIBLE else View.GONE
-        setupToggle(switchTogglePidTune) { isChecked ->
+        linlayGimbalPidTune?.visibility = if (switchGimbalTogglePidTune?.isChecked == true) View.VISIBLE else View.GONE
+        setupToggle(switchGimbalTogglePidTune) { isChecked ->
             if (isChecked) {
-                linlayPidTune?.visibility = View.VISIBLE
+                linlayGimbalPidTune?.visibility = View.VISIBLE
             } else {
-                linlayPidTune?.visibility = View.GONE
+                linlayGimbalPidTune?.visibility = View.GONE
+            }
+        }
+
+        linlayTranslationPidTune?.visibility = if (switchTranslationTogglePidTune?.isChecked == true) View.VISIBLE else View.GONE
+        setupToggle(switchTranslationTogglePidTune) { isChecked ->
+            if (isChecked) {
+                linlayTranslationPidTune?.visibility = View.VISIBLE
+            } else {
+                linlayTranslationPidTune?.visibility = View.GONE
             }
         }
 
