@@ -306,6 +306,17 @@ class Detector {
         return selected
     }
 
+    fun extractFeatures(bitmap: Bitmap, rects: List<RectF>): List<FloatArray> {
+        val features = mutableListOf<FloatArray>()
+        for (rect in rects) {
+            val feature = extractFeature(bitmap, rect)
+            if (feature != null) {
+                features.add(feature)
+            }
+        }
+        return features
+    }
+
     fun extractFeature(bitmap: Bitmap, rect: RectF): FloatArray? {
         val width = bitmap.width
         val height = bitmap.height
@@ -334,17 +345,5 @@ class Detector {
         return if (reidOutputs != null && reidOutputs.isNotEmpty() && reidOutputs[0].isTensor) {
             reidOutputs[0].toTensor().dataAsFloatArray
         } else null
-    }
-
-    fun cosineSimilarity(a: FloatArray, b: FloatArray): Float {
-        var dot = 0.0f
-        var normA = 0.0f
-        var normB = 0.0f
-        for (i in a.indices) {
-            dot += a[i] * b[i]
-            normA += a[i] * a[i]
-            normB += b[i] * b[i]
-        }
-        return (dot / (Math.sqrt(normA.toDouble()) * Math.sqrt(normB.toDouble()))).toFloat()
     }
 }

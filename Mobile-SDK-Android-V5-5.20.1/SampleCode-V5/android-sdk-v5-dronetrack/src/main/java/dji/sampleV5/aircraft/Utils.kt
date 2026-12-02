@@ -84,3 +84,15 @@ fun calculateIoU(a: RectF, b: RectF): Float {
     if (unionArea <= 0) return 0.0f
     return (intersectionArea / unionArea).toFloat()
 }
+
+fun cosineSimilarity(a: FloatArray, b: FloatArray): Float {
+    var dot = 0.0f
+    var normA = 0.0f
+    var normB = 0.0f
+    for (i in a.indices) {
+        dot += a[i] * b[i]
+        normA += a[i] * a[i]
+        normB += b[i] * b[i]
+    }
+    return (dot / (Math.sqrt(normA.toDouble()) * Math.sqrt(normB.toDouble()))).toFloat()
+}

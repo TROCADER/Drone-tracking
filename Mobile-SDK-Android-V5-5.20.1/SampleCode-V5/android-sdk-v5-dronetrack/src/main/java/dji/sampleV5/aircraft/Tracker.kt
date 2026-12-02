@@ -10,6 +10,8 @@ import kotlin.math.sqrt
 import kotlin.math.tan
 import kotlin.math.pow
 
+typealias TargetFeature = FloatArray
+
 class Tracker {
     private var kFilter: Kalman? = null
     private var missedFrames = 0
@@ -28,7 +30,8 @@ class Tracker {
         2 * atan(aspectRatio * (diagFOV / 2.0) / sqrt(1.0 + aspectRatio.pow(2.0)))
     private var lastTimeMs = 0L
     var lastReidTimeMs = 0L
-    private var targetFeature: FloatArray? = null
+
+    private val gallery = ReIDGallery()
 
     fun track(
         targets: List<TargetBox>,
@@ -48,7 +51,7 @@ class Tracker {
                 kFilter = Kalman(initialTarget.rect)
                 missedFrames = 0
                 val startTime = SystemClock.uptimeMillis()
-                targetFeature = detector.extractFeature(bitmap, initialTarget.rect)
+                gallery.addToGallery(detector.extractFeature(bitmap, initialTarget.rect), Long.MAX_VALUE)
                 lastReidTimeMs = SystemClock.uptimeMillis() - startTime
                 return initialTarget
             }
@@ -74,26 +77,32 @@ class Tracker {
         var selectedBox: TargetBox? = null
         var bestSim = -1.0f
 
-        if (targetFeature != null) {
+        var bestFeature: TargetFeature? = null
+
+        if (!gallery.isEmpty()) {
             for (box in targets) {
-                val feature = detector.extractFeature(bitmap, box.rect)
-                if (feature != null) {
-                    val sim = detector.cosineSimilarity(targetFeature!!, feature)
+                val feature = detector.extractFeature(bitmap, box.rect) ?: continue
+                for (targetFeature in gallery.targetFeatureGallery) {
+                    if (targetFeature == null) continue
+
+                    val sim = cosineSimilarity(targetFeature.featureVec, feature)
                     if (sim > bestSim) {
                         bestSim = sim
                         selectedBox = box
+                        bestFeature = feature
                     }
                 }
             }
         }
         lastReidTimeMs = SystemClock.uptimeMillis() - startTime
 
-        if (selectedBox == null) {
-            val maxIouBox = targets.maxByOrNull { calculateIoU(it.rect, trackedRect) }
-            val maxIou = maxIouBox?.let { calculateIoU(it.rect, trackedRect) } ?: 0f
-            if (maxIou > 0f) {
-                selectedBox = maxIouBox
+        if (bestSim > 0.0f) {
+            if (bestSim in 0.80f..0.95f && bestFeature != null) {
+                gallery.addToGallery(bestFeature, SystemClock.uptimeMillis())
             }
+        } else if (selectedBox != null) {
+            val fallbackFeature = detector.extractFeature(bitmap, selectedBox.rect)
+            gallery.addToGallery(fallbackFeature, SystemClock.uptimeMillis())
         }
 
         if (selectedBox != null) {
@@ -108,6 +117,11 @@ class Tracker {
                 )
             )
             missedFrames = 0
+            
+            if (bestFeature != null) {
+                gallery.addToGallery(bestFeature, SystemClock.uptimeMillis())
+            }
+
             return TargetBox(
                 kalmanFilter.currentEstimateRect(),
                 selectedBox.label,
@@ -119,15 +133,15 @@ class Tracker {
                 reset()
                 return null
             }
-            // Return predicted box with default values if missed but not yet reset
             return TargetBox(kalmanFilter.currentEstimateRect(), "Target", 1.0f)
         }
     }
+
 
     fun reset() {
         kFilter = null
         missedFrames = 0
         lastTimeMs = 0L
-        targetFeature = null
+        gallery.resetGallery()
     }
 }
