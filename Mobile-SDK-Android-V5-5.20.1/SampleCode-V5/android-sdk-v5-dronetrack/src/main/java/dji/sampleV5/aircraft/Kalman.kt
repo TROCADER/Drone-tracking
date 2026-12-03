@@ -236,8 +236,8 @@ class Kalman {
         this.matrixR2 = blockDiag(
             mk.ndarray(mk[measurementNoise]),
             mk.ndarray(mk[measurementNoise]),
-            mk.ndarray(mk[3 * measurementNoise]),
-            mk.ndarray(mk[3 * measurementNoise])
+            mk.ndarray(mk[measurementNoise]),
+            mk.ndarray(mk[measurementNoise])
         )
 
         this.matrixR12 = mk.zeros<Double, D2>(intArrayOf(8, 4), DataType.DoubleDataType)

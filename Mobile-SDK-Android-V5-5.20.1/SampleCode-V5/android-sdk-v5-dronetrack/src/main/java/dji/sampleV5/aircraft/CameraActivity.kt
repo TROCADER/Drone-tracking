@@ -36,10 +36,16 @@ class CameraActivity : AppCompatActivity() {
     private val basicAircraftControlVM = BasicAircraftControlVM()
     private var btnTakeOff: Button? = null
     private var btnLand: Button? = null
+    private var btnSimulator: Button? = null
     private var btnGimbalPitchUp: Button? = null
     private var btnGimbalPitchDown: Button? = null
     private var btnGimbalYawLeft: Button? = null
     private var btnGimbalYawRight: Button? = null
+
+    private var tvSimulatorState: TextView? = null
+
+    private var trackedTarget: Detector.TargetBox? = null
+
 
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     private var swtichToggleDetection: Switch? = null
@@ -53,6 +59,8 @@ class CameraActivity : AppCompatActivity() {
     private var switchTranslationTogglePidTune: Switch? = null
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     private var switchToggleGimbalDpad: Switch? = null
+    @SuppressLint("UseSwitchCompatOrMaterialCode")
+    private var switchToggleTranslationFollow: Switch? = null
     private var tvSsdDetTime: TextView? = null
     private var tvReidDetTime: TextView? = null
     private var ssdDetTime: Long = 0L
@@ -165,6 +173,77 @@ class CameraActivity : AppCompatActivity() {
 
         btnTakeOff = findViewById(R.id.btn_takeoff)
         btnLand = findViewById(R.id.btn_land)
+        btnSimulator = findViewById(R.id.btn_simulator)
+        tvSimulatorState = findViewById(R.id.simulator_state_text)
+
+        // Simulator State Listener
+        val simStateListener = dji.v5.manager.aircraft.simulator.SimulatorStatusListener { state ->
+            runOnUiThread {
+                val sb = StringBuilder()
+                sb.append("Simulated Aircraft:\n")
+                sb.append("Roll: ${state.roll}\n")
+                sb.append("Pitch: ${state.pitch}\n")
+                sb.append("Yaw: ${state.yaw}\n")
+                sb.append("Pos: (${state.positionX}, ${state.positionY}, ${state.positionZ})")
+                tvSimulatorState?.text = sb.toString()
+                tvSimulatorState?.visibility = View.VISIBLE
+            }
+        }
+
+        // Flight Controller State Listener
+        val fcStateListener = object : CommonCallbacks.KeyListener<dji.sdk.keyvalue.value.common.Attitude> {
+            override fun onValueChange(oldValue: dji.sdk.keyvalue.value.common.Attitude?, newValue: dji.sdk.keyvalue.value.common.Attitude?) {
+                val simManager = dji.v5.manager.aircraft.simulator.SimulatorManager.getInstance()
+                if (newValue != null && !simManager.isSimulatorEnabled) {
+                    runOnUiThread {
+                        val sb = StringBuilder()
+                        sb.append("Live Aircraft Attitude:\n")
+                        sb.append(String.format("Roll: %.2f\n", newValue.roll ?: 0.0))
+                        sb.append(String.format("Pitch: %.2f\n", newValue.pitch ?: 0.0))
+                        sb.append(String.format("Yaw: %.2f", newValue.yaw ?: 0.0))
+                        tvSimulatorState?.text = sb.toString()
+                        tvSimulatorState?.visibility = View.VISIBLE
+                    }
+                }
+            }
+        }
+        
+        val attitudeKey = dji.sdk.keyvalue.key.KeyTools.createKey(dji.sdk.keyvalue.key.FlightControllerKey.KeyAircraftAttitude)
+        dji.v5.manager.KeyManager.getInstance().listen(attitudeKey, this, fcStateListener)
+
+        // Simulator Button Click Listener
+        btnSimulator?.setOnClickListener {
+            val simManager = dji.v5.manager.aircraft.simulator.SimulatorManager.getInstance()
+            if (simManager.isSimulatorEnabled) {
+                simManager.disableSimulator(object : CommonCallbacks.CompletionCallback {
+                    override fun onSuccess() {
+                        ToastUtils.showToast("Simulator Disabled")
+                        runOnUiThread { 
+                            btnSimulator?.text = "Start Sim" 
+                        }
+                        simManager.removeSimulatorStateListener(simStateListener)
+                    }
+                    override fun onFailure(error: IDJIError) {
+                        ToastUtils.showToast("Failed to disable Simulator: ${error.description()}")
+                    }
+                })
+            } else {
+                val loc = dji.sdk.keyvalue.value.common.LocationCoordinate2D(59.837479990263795, 17.64781477543628) // Far end of Ångström
+                val settings = dji.v5.manager.aircraft.simulator.InitializationSettings.createInstance(loc, 10)
+                simManager.enableSimulator(settings, object : CommonCallbacks.CompletionCallback {
+                    override fun onSuccess() {
+                        ToastUtils.showToast("Simulator Enabled")
+                        runOnUiThread { 
+                            btnSimulator?.text = "Stop Sim" 
+                        }
+                        simManager.addSimulatorStateListener(simStateListener)
+                    }
+                    override fun onFailure(error: IDJIError) {
+                        ToastUtils.showToast("Failed to enable Simulator: ${error.description()}")
+                    }
+                })
+            }
+        }
 
         // Takeoff Button Click Listener
         btnTakeOff?.setOnClickListener {
@@ -203,7 +282,6 @@ class CameraActivity : AppCompatActivity() {
         trackOverlayView = findViewById(R.id.track_overlay)
         trackOverlayView?.setColor(android.graphics.Color.GREEN)
 
-        // Not verified that async loading of the two models will work as intended
         Thread {
             detector.loadModel(applicationContext, "ssd")
         }.start()
@@ -241,6 +319,8 @@ class CameraActivity : AppCompatActivity() {
         linlayTranslationPidTune = findViewById(R.id.translation_pid_tune)
 
         switchToggleMotionComp = findViewById(R.id.enable_motioncomp)
+
+        switchToggleTranslationFollow = findViewById(R.id.enable_flight_follow)
 
         seekBarConfidence = findViewById(R.id.conf_slider)
         seekBarIou = findViewById(R.id.iou_slider)
@@ -691,6 +771,19 @@ class CameraActivity : AppCompatActivity() {
             tracker.motionCompActive = isChecked
         }
 
+        setupToggle(switchToggleTranslationFollow) { isChecked ->
+            followActive = isChecked
+            if (isChecked) {
+                startVirtualStick {
+                    trackedTarget?.let {
+                        translationController?.enableFollowing(it)
+                    }
+                }
+            } else {
+                translationController?.disableFollowing()
+            }
+        }
+
         linlayGimbalPidTune?.visibility = if (switchGimbalTogglePidTune?.isChecked == true) View.VISIBLE else View.GONE
         setupToggle(switchGimbalTogglePidTune) { isChecked ->
             if (isChecked) {
@@ -728,7 +821,7 @@ class CameraActivity : AppCompatActivity() {
 
             val result = detector.detect(bitmap)
 
-            val trackedTarget = if (trackingActive) {
+            trackedTarget = if (trackingActive) {
                 tracker.track(
                     result.targets,
                     bitmap,
@@ -754,12 +847,24 @@ class CameraActivity : AppCompatActivity() {
                 
                 if (trackingActive) {
                     if (trackedTarget != null) {
-                        trackOverlayView?.setTargets(listOf(trackedTarget))
-                        gimbalController?.updateTarget(trackedTarget.rect, System.currentTimeMillis())
-                        Log.d("Detection", "Tracker predicted target: ${trackedTarget.rect}")
+                        trackOverlayView?.setTargets(listOf(trackedTarget!!))
+                        gimbalController?.updateTarget(trackedTarget?.rect, System.currentTimeMillis())
+                        
+                        if (followActive) {
+                            if (translationController?.isFollowing == false) {
+                                translationController?.enableFollowing(trackedTarget!!)
+                            }
+                            translationController?.update(trackedTarget!!)
+                        }
+                        
+                        Log.d("Detection", "Tracker predicted target: ${trackedTarget?.rect}")
                     } else {
                         trackOverlayView?.clear()
                         gimbalController?.updateTarget(null, System.currentTimeMillis())
+                        
+                        if (followActive) {
+                            translationController?.update(null)
+                        }
                         Log.d("Detection", "No target tracked")
                     }
                 } else {

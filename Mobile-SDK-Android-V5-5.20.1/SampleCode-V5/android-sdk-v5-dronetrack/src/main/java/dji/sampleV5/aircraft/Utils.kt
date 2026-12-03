@@ -5,6 +5,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 var trackingActive: Boolean = false
+var followActive: Boolean = false
 
 class PidController(
     private var kp: Double,

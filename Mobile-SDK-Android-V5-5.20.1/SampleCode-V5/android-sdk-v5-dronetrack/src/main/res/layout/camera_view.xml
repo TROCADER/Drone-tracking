@@ -22,10 +22,26 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent" />
 
+    <TextView
+        android:id="@+id/simulator_state_text"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_alignParentStart="true"
+        android:layout_alignParentTop="true"
+        android:layout_marginStart="10dp"
+        android:layout_marginTop="10dp"
+        android:textColor="#FFFFFF"
+        android:textSize="14sp"
+        android:textStyle="bold"
+        android:background="#80000000"
+        android:padding="5dp"
+        android:visibility="gone" />
+
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/gimbal_dpad"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_below="@+id/simulator_state_text"
         android:layout_marginStart="10dp"
         android:layout_marginTop="10dp"
         android:visibility="gone">
@@ -681,7 +697,7 @@
     </LinearLayout>
 
     <LinearLayout
-        android:id="@+id/bot_detection_bar"
+        android:id="@+id/bot_track_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_alignParentBottom="true"
@@ -795,15 +811,22 @@
         android:id="@+id/flight_control_layout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_above="@+id/bot_detection_bar"
+        android:layout_above="@+id/bot_track_bar"
         android:layout_alignParentStart="true"
         android:layout_marginStart="10dp"
         android:orientation="horizontal">
 
         <Button
+            android:id="@+id/btn_simulator"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Start Sim" />
+
+        <Button
             android:id="@+id/btn_takeoff"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
             android:text="Takeoff" />
 
         <Button
@@ -813,13 +836,22 @@
             android:layout_marginStart="5dp"
             android:text="Land" />
 
+        <Switch
+            android:id="@+id/enable_flight_follow"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="5dp"
+            android:layout_weight="1"
+            android:text="Flight follow"
+            android:textColor="#FFFFFF" />
+
     </LinearLayout>
 
     <LinearLayout
         android:id="@+id/control_layout"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_above="@+id/bot_detection_bar"
+        android:layout_above="@+id/bot_track_bar"
         android:layout_alignParentEnd="true"
         android:layout_marginEnd="10dp"
         android:layout_marginBottom="0dp"
