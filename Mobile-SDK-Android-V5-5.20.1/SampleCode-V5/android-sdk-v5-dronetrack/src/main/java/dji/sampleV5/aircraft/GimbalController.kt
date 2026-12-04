@@ -36,53 +36,65 @@ class GimbalController(val activity: CameraActivity) {
     private val maxIntegral: Double = 10.0
     private val deadZone: Double = 0.05 // % of screen dimensions
 
-    private val pidControllerGimbalPitch = PidController(100.0, 0.0, 0.0, maxSpeed, maxIntegral, refreshRate)
-    private val pidControllerGimbalRoll = PidController(100.0, 0.0, 0.0, maxSpeed, maxIntegral, refreshRate)
-    private val pidControllerGimbalYaw = PidController(100.0, 0.0, 0.0, maxSpeed, maxIntegral, refreshRate)
+    val DEFAULT_PITCH_KP: Double = 100.0
+    val DEFAULT_PITCH_KI: Double = 0.0
+    val DEFAULT_PITCH_KD: Double = 0.0
 
-    var kpPitch: Double = 100.0
+    val DEFAULT_ROLL_KP: Double = 100.0
+    val DEFAULT_ROLL_KI: Double = 0.0
+    val DEFAULT_ROLL_KD: Double = 0.0
+
+    val DEFAULT_YAW_KP: Double = 100.0
+    val DEFAULT_YAW_KI: Double = 0.0
+    val DEFAULT_YAW_KD: Double = 0.0
+
+    private val pidControllerGimbalPitch = PidController(DEFAULT_PITCH_KP, DEFAULT_PITCH_KI, DEFAULT_PITCH_KD, maxSpeed, maxIntegral, refreshRate)
+    private val pidControllerGimbalRoll = PidController(DEFAULT_ROLL_KP, DEFAULT_ROLL_KI, DEFAULT_ROLL_KD, maxSpeed, maxIntegral, refreshRate)
+    private val pidControllerGimbalYaw = PidController(DEFAULT_YAW_KP, DEFAULT_YAW_KI, DEFAULT_YAW_KD, maxSpeed, maxIntegral, refreshRate)
+
+    var kpPitch: Double = DEFAULT_PITCH_KP
         set(value) {
             field = max(0.0, value)
             pidControllerGimbalPitch.setGains(field, kiPitch, kdPitch)
         }
-    var kiPitch: Double = 0.0
+    var kiPitch: Double = DEFAULT_PITCH_KI
         set(value) {
             field = max(0.0, value)
             pidControllerGimbalPitch.setGains(kpPitch, field, kdPitch)
         }
-    var kdPitch: Double = 0.0
+    var kdPitch: Double = DEFAULT_PITCH_KD
         set(value) {
             field = max(0.0, value)
             pidControllerGimbalPitch.setGains(kpPitch, kiPitch, field)
         }
 
-    var kpRoll: Double = 100.0
+    var kpRoll: Double = DEFAULT_ROLL_KP
         set(value) {
             field = max(0.0, value)
             pidControllerGimbalRoll.setGains(field, kiRoll, kdRoll)
         }
-    var kiRoll: Double = 0.0
+    var kiRoll: Double = DEFAULT_ROLL_KI
         set(value) {
             field = max(0.0, value)
             pidControllerGimbalRoll.setGains(kpRoll, field, kdRoll)
         }
-    var kdRoll: Double = 0.0
+    var kdRoll: Double = DEFAULT_ROLL_KD
         set(value) {
             field = max(0.0, value)
             pidControllerGimbalRoll.setGains(kpRoll, kiRoll, field)
         }
 
-    var kpYaw: Double = 100.0
+    var kpYaw: Double = DEFAULT_YAW_KP
         set(value) {
             field = max(0.0, value)
             pidControllerGimbalYaw.setGains(field, kiYaw, kdYaw)
         }
-    var kiYaw: Double = 0.0
+    var kiYaw: Double = DEFAULT_YAW_KI
         set(value) {
             field = max(0.0, value)
             pidControllerGimbalYaw.setGains(kpYaw, field, kdYaw)
         }
-    var kdYaw: Double = 0.0
+    var kdYaw: Double = DEFAULT_YAW_KD
         set(value) {
             field = max(0.0, value)
             pidControllerGimbalYaw.setGains(kpYaw, kiYaw, field)

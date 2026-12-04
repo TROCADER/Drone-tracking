@@ -32,56 +32,75 @@ class TranslationController(val activity: CameraActivity) {
     private var maxIntegral: Double = 10.0
     private var deadZone: Double = 0.05 // % of screen dimensions
 
-    private val pidControllerTranslationPitch = PidController(100.0, 0.0, 0.0, maxHorizontalSpeed, maxIntegral, refreshRate)
-    private val pidControllerTranslationRoll = PidController(100.0, 0.0, 0.0, maxHorizontalSpeed, maxIntegral, refreshRate)
-    private val pidControllerTranslationYaw = PidController(100.0, 0.0, 0.0, maxHorizontalSpeed, maxIntegral, refreshRate)
-    private val pidControllerVerticalAscent = PidController(100.0, 0.0, 0.0, maxAscentSpeed, maxIntegral, refreshRate)
-    private val pidControllerVerticalDescent = PidController(100.0, 0.0, 0.0, maxDescentSpeed, maxIntegral, refreshRate)
+    val DEFAULT_PITCH_KP: Double = 50.0
+    val DEFAULT_PITCH_KI: Double = 0.0
+    val DEFAULT_PITCH_KD: Double = 0.0
+
+    val DEFAULT_ROLL_KP: Double = 50.0
+    val DEFAULT_ROLL_KI: Double = 0.0
+    val DEFAULT_ROLL_KD: Double = 0.0
+
+    val DEFAULT_YAW_KP: Double = 50.0
+    val DEFAULT_YAW_KI: Double = 0.0
+    val DEFAULT_YAW_KD: Double = 0.0
+
+    val DEFAULT_ASCENT_KP: Double = 50.0
+    val DEFAULT_ASCENT_KI: Double = 0.0
+    val DEFAULT_ASCENT_KD: Double = 0.0
+
+    val DEFAULT_DESCENT_KP: Double = 50.0
+    val DEFAULT_DESCENT_KI: Double = 0.0
+    val DEFAULT_DESCENT_KD: Double = 0.0
+    private val pidControllerTranslationPitch = PidController(DEFAULT_PITCH_KP, DEFAULT_PITCH_KI, DEFAULT_PITCH_KD, maxHorizontalSpeed, maxIntegral, refreshRate)
+    private val pidControllerTranslationRoll = PidController(DEFAULT_ROLL_KP, DEFAULT_ROLL_KI, DEFAULT_ROLL_KD, maxHorizontalSpeed, maxIntegral, refreshRate)
+    private val pidControllerTranslationYaw = PidController(DEFAULT_YAW_KP, DEFAULT_YAW_KI, DEFAULT_YAW_KD, maxHorizontalSpeed, maxIntegral, refreshRate)
+    private val pidControllerVerticalAscent = PidController(DEFAULT_ASCENT_KP, DEFAULT_ASCENT_KI, DEFAULT_ASCENT_KD, maxAscentSpeed, maxIntegral, refreshRate)
+    private val pidControllerVerticalDescent = PidController(DEFAULT_DESCENT_KP, DEFAULT_DESCENT_KI, DEFAULT_DESCENT_KD, maxDescentSpeed, maxIntegral, refreshRate)
 
 
-    var kpPitch: Double = 100.0
+    var kpPitch: Double = DEFAULT_PITCH_KP
         set(value) {
             field = max(0.0, value)
             pidControllerTranslationPitch.setGains(field, kiPitch, kdPitch)
         }
-    var kiPitch: Double = 0.0
+    var kiPitch: Double = DEFAULT_PITCH_KI
         set(value) {
             field = max(0.0, value)
             pidControllerTranslationPitch.setGains(kpPitch, field, kdPitch)
         }
-    var kdPitch: Double = 0.0
+    var kdPitch: Double = DEFAULT_PITCH_KD
         set(value) {
             field = max(0.0, value)
             pidControllerTranslationPitch.setGains(kpPitch, kiPitch, field)
         }
 
-    var kpRoll: Double = 100.0
+    var kpRoll: Double = DEFAULT_ROLL_KP
         set(value) {
             field = max(0.0, value)
             pidControllerTranslationRoll.setGains(field, kiRoll, kdRoll)
         }
-    var kiRoll: Double = 0.0
+    var kiRoll: Double = DEFAULT_ROLL_KI
         set(value) {
             field = max(0.0, value)
             pidControllerTranslationRoll.setGains(kpRoll, field, kdRoll)
         }
-    var kdRoll: Double = 0.0
+    var kdRoll: Double = DEFAULT_ROLL_KD
         set(value) {
             field = max(0.0, value)
             pidControllerTranslationRoll.setGains(kpRoll, kiRoll, field)
         }
 
-    var kpYaw: Double = 100.0
+    var kpYaw: Double = DEFAULT_YAW_KP
         set(value) {
             field = max(0.0, value)
             pidControllerTranslationYaw.setGains(field, kiYaw, kdYaw)
         }
-    var kiYaw: Double = 0.0
+    var kiYaw: Double = DEFAULT_YAW_KI
         set(value) {
             field = max(0.0, value)
             pidControllerTranslationYaw.setGains(kpYaw, field, kdYaw)
         }
-    var kdYaw: Double = 0.0
+    var kdYaw: Double = DEFAULT_YAW_KD
         set(value) {
             field = max(0.0, value)
             pidControllerTranslationYaw.setGains(kpYaw, kiYaw, field)
@@ -110,8 +129,11 @@ class TranslationController(val activity: CameraActivity) {
         lastCommandedTranslationYawSpeed = yawSpeed
         
         val param = VirtualStickFlightControlParam()
-        param.pitch = pitchSpeed
-        param.roll = rollSpeed
+        // Pitch and Roll are swapped due to how the coordinates in BODY-mode are defined
+        // There probably is some more elegant solution to this, but appears to work atm.
+        // https://developer.dji.com/doc/mobile-sdk-tutorial/en/basic-introduction/basic-concepts/flight-control.html
+        param.roll = pitchSpeed
+        param.pitch = rollSpeed
         param.yaw = yawSpeed
         param.verticalThrottle = 0.0
         param.rollPitchControlMode = RollPitchControlMode.VELOCITY

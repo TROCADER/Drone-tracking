@@ -66,7 +66,7 @@ class CameraActivity : AppCompatActivity() {
     private var ssdDetTime: Long = 0L
     private var reidDetTime: Long = 0L
 
-    private var btnGimbalPidPitchKpIncrease: Button? = null;
+    private var btnGimbalPidPitchKpIncrease: Button? = null
     private var btnGimbalPidPitchKpDecrease: Button? = null;
     private var btnGimbalPidPitchKiIncrease: Button? = null;
     private var btnGimbalPidPitchKiDecrease: Button? = null;
@@ -198,7 +198,7 @@ class CameraActivity : AppCompatActivity() {
                     runOnUiThread {
                         val sb = StringBuilder()
                         sb.append("Live Aircraft Attitude:\n")
-                        sb.append(String.format("Roll: %.2f\n", newValue.roll ?: 0.0))
+                        sb.append(String.format(Locale.US, "Roll: %.2f\n", newValue.roll ?: 0.0))
                         sb.append(String.format("Pitch: %.2f\n", newValue.pitch ?: 0.0))
                         sb.append(String.format("Yaw: %.2f", newValue.yaw ?: 0.0))
                         tvSimulatorState?.text = sb.toString()
@@ -366,7 +366,7 @@ class CameraActivity : AppCompatActivity() {
             btnGimbalPidPitchKpIncrease,
             tvGimbalPidPitchKp,
             "Kp",
-            { gimbalController?.kpPitch ?: 100.0 },
+            { gimbalController?.kpPitch ?: gimbalController?.DEFAULT_PITCH_KP },
             { gimbalController?.kpPitch = it },
             5.0
         )
@@ -374,7 +374,7 @@ class CameraActivity : AppCompatActivity() {
             btnGimbalPidPitchKpDecrease,
             tvGimbalPidPitchKp,
             "Kp",
-            { gimbalController?.kpPitch ?: 100.0 },
+            { gimbalController?.kpPitch ?: gimbalController?.DEFAULT_PITCH_KP },
             { gimbalController?.kpPitch = it },
             -5.0
         )
@@ -382,7 +382,7 @@ class CameraActivity : AppCompatActivity() {
             btnGimbalPidPitchKiIncrease,
             tvGimbalPidPitchKi,
             "Ki",
-            { gimbalController?.kiPitch ?: 0.0 },
+            { gimbalController?.kiPitch ?: gimbalController?.DEFAULT_PITCH_KI },
             { gimbalController?.kiPitch = it },
             0.1
         )
@@ -390,7 +390,7 @@ class CameraActivity : AppCompatActivity() {
             btnGimbalPidPitchKiDecrease,
             tvGimbalPidPitchKi,
             "Ki",
-            { gimbalController?.kiPitch ?: 0.0 },
+            { gimbalController?.kiPitch ?: gimbalController?.DEFAULT_PITCH_KI },
             { gimbalController?.kiPitch = it },
             -0.1
         )
@@ -398,7 +398,7 @@ class CameraActivity : AppCompatActivity() {
             btnGimbalPidPitchKdIncrease,
             tvGimbalPidPitchKd,
             "Kd",
-            { gimbalController?.kdPitch ?: 0.0 },
+            { gimbalController?.kdPitch ?: gimbalController?.DEFAULT_PITCH_KI },
             { gimbalController?.kdPitch = it },
             1.0
         )
@@ -406,7 +406,7 @@ class CameraActivity : AppCompatActivity() {
             btnGimbalPidPitchKdDecrease,
             tvGimbalPidPitchKd,
             "Kd",
-            { gimbalController?.kdPitch ?: 0.0 },
+            { gimbalController?.kdPitch ?: gimbalController?.DEFAULT_PITCH_KI },
             { gimbalController?.kdPitch = it },
             -1.0
         )
@@ -416,7 +416,7 @@ class CameraActivity : AppCompatActivity() {
             btnGimbalPidRollKpIncrease,
             tvGimbalPidRollKp,
             "Kp",
-            { gimbalController?.kpRoll ?: 100.0 },
+            { gimbalController?.kpRoll ?: gimbalController?.DEFAULT_ROLL_KP },
             { gimbalController?.kpRoll = it },
             5.0
         )
@@ -424,7 +424,7 @@ class CameraActivity : AppCompatActivity() {
             btnGimbalPidRollKpDecrease,
             tvGimbalPidRollKp,
             "Kp",
-            { gimbalController?.kpRoll ?: 100.0 },
+            { gimbalController?.kpRoll ?: gimbalController?.DEFAULT_ROLL_KP },
             { gimbalController?.kpRoll = it },
             -5.0
         )
@@ -432,7 +432,7 @@ class CameraActivity : AppCompatActivity() {
             btnGimbalPidRollKiIncrease,
             tvGimbalPidRollKi,
             "Ki",
-            { gimbalController?.kiRoll ?: 0.0 },
+            { gimbalController?.kiRoll ?: gimbalController?.DEFAULT_ROLL_KI },
             { gimbalController?.kiRoll = it },
             0.1
         )
@@ -440,7 +440,7 @@ class CameraActivity : AppCompatActivity() {
             btnGimbalPidRollKiDecrease,
             tvGimbalPidRollKi,
             "Ki",
-            { gimbalController?.kiRoll ?: 0.0 },
+            { gimbalController?.kiRoll ?: gimbalController?.DEFAULT_ROLL_KI },
             { gimbalController?.kiRoll = it },
             -0.1
         )
@@ -448,7 +448,7 @@ class CameraActivity : AppCompatActivity() {
             btnGimbalPidRollKdIncrease,
             tvGimbalPidRollKd,
             "Kd",
-            { gimbalController?.kdRoll ?: 0.0 },
+            { gimbalController?.kdRoll ?: gimbalController?.DEFAULT_ROLL_KD },
             { gimbalController?.kdRoll = it },
             1.0
         )
@@ -456,7 +456,7 @@ class CameraActivity : AppCompatActivity() {
             btnGimbalPidRollKdDecrease,
             tvGimbalPidRollKd,
             "Kd",
-            { gimbalController?.kdRoll ?: 0.0 },
+            { gimbalController?.kdRoll ?: gimbalController?.DEFAULT_ROLL_KD },
             { gimbalController?.kdRoll = it },
             -1.0
         )
@@ -466,7 +466,7 @@ class CameraActivity : AppCompatActivity() {
             btnGimbalPidYawKpIncrease,
             tvGimbalPidYawKp,
             "Kp",
-            { gimbalController?.kpYaw ?: 100.0 },
+            { gimbalController?.kpYaw ?: gimbalController?.DEFAULT_YAW_KP },
             { gimbalController?.kpYaw = it },
             5.0
         )
@@ -474,7 +474,7 @@ class CameraActivity : AppCompatActivity() {
             btnGimbalPidYawKpDecrease,
             tvGimbalPidYawKp,
             "Kp",
-            { gimbalController?.kpYaw ?: 100.0 },
+            { gimbalController?.kpYaw ?: gimbalController?.DEFAULT_YAW_KP },
             { gimbalController?.kpYaw = it },
             -5.0
         )
@@ -482,7 +482,7 @@ class CameraActivity : AppCompatActivity() {
             btnGimbalPidYawKiIncrease,
             tvGimbalPidYawKi,
             "Ki",
-            { gimbalController?.kiYaw ?: 0.0 },
+            { gimbalController?.kiYaw ?: gimbalController?.DEFAULT_YAW_KI },
             { gimbalController?.kiYaw = it },
             0.1
         )
@@ -490,7 +490,7 @@ class CameraActivity : AppCompatActivity() {
             btnGimbalPidYawKiDecrease,
             tvGimbalPidYawKi,
             "Ki",
-            { gimbalController?.kiYaw ?: 0.0 },
+            { gimbalController?.kiYaw ?: gimbalController?.DEFAULT_YAW_KI },
             { gimbalController?.kiYaw = it },
             -0.1
         )
@@ -498,7 +498,7 @@ class CameraActivity : AppCompatActivity() {
             btnGimbalPidYawKdIncrease,
             tvGimbalPidYawKd,
             "Kd",
-            { gimbalController?.kdYaw ?: 0.0 },
+            { gimbalController?.kdYaw ?: gimbalController?.DEFAULT_YAW_KD },
             { gimbalController?.kdYaw = it },
             1.0
         )
@@ -506,50 +506,50 @@ class CameraActivity : AppCompatActivity() {
             btnGimbalPidYawKdDecrease,
             tvGimbalPidYawKd,
             "Kd",
-            { gimbalController?.kdYaw ?: 0.0 },
+            { gimbalController?.kdYaw ?: gimbalController?.DEFAULT_YAW_KD },
             { gimbalController?.kdYaw = it },
             -1.0
         )
 
-        btnGimbalPidPitchKpIncrease = findViewById(R.id.gimbal_pid_pitch_kp_incr)
-        btnGimbalPidPitchKpDecrease = findViewById(R.id.gimbal_pid_pitch_kp_decr)
-        btnGimbalPidPitchKiIncrease = findViewById(R.id.gimbal_pid_pitch_ki_incr)
-        btnGimbalPidPitchKiDecrease = findViewById(R.id.gimbal_pid_pitch_ki_decr)
-        btnGimbalPidPitchKdIncrease = findViewById(R.id.gimbal_pid_pitch_kd_incr)
-        btnGimbalPidPitchKdDecrease = findViewById(R.id.gimbal_pid_pitch_kd_decr)
+        btnTranslationPidPitchKpIncrease = findViewById(R.id.translation_pid_pitch_kp_incr)
+        btnTranslationPidPitchKpDecrease = findViewById(R.id.translation_pid_pitch_kp_decr)
+        btnTranslationPidPitchKiIncrease = findViewById(R.id.translation_pid_pitch_ki_incr)
+        btnTranslationPidPitchKiDecrease = findViewById(R.id.translation_pid_pitch_ki_decr)
+        btnTranslationPidPitchKdIncrease = findViewById(R.id.translation_pid_pitch_kd_incr)
+        btnTranslationPidPitchKdDecrease = findViewById(R.id.translation_pid_pitch_kd_decr)
 
-        btnGimbalPidRollKpIncrease = findViewById(R.id.gimbal_pid_roll_kp_incr)
-        btnGimbalPidRollKpDecrease = findViewById(R.id.gimbal_pid_roll_kp_decr)
-        btnGimbalPidRollKiIncrease = findViewById(R.id.gimbal_pid_roll_ki_incr)
-        btnGimbalPidRollKiDecrease = findViewById(R.id.gimbal_pid_roll_ki_decr)
-        btnGimbalPidRollKdIncrease = findViewById(R.id.gimbal_pid_roll_kd_incr)
-        btnGimbalPidRollKdDecrease = findViewById(R.id.gimbal_pid_roll_kd_decr)
+        btnTranslationPidRollKpIncrease = findViewById(R.id.translation_pid_roll_kp_incr)
+        btnTranslationPidRollKpDecrease = findViewById(R.id.translation_pid_roll_kp_decr)
+        btnTranslationPidRollKiIncrease = findViewById(R.id.translation_pid_roll_ki_incr)
+        btnTranslationPidRollKiDecrease = findViewById(R.id.translation_pid_roll_ki_decr)
+        btnTranslationPidRollKdIncrease = findViewById(R.id.translation_pid_roll_kd_incr)
+        btnTranslationPidRollKdDecrease = findViewById(R.id.translation_pid_roll_kd_decr)
 
-        btnGimbalPidYawKpIncrease = findViewById(R.id.gimbal_pid_yaw_kp_incr)
-        btnGimbalPidYawKpDecrease = findViewById(R.id.gimbal_pid_yaw_kp_decr)
-        btnGimbalPidYawKiIncrease = findViewById(R.id.gimbal_pid_yaw_ki_incr)
-        btnGimbalPidYawKiDecrease = findViewById(R.id.gimbal_pid_yaw_ki_decr)
-        btnGimbalPidYawKdIncrease = findViewById(R.id.gimbal_pid_yaw_kd_incr)
-        btnGimbalPidYawKdDecrease = findViewById(R.id.gimbal_pid_yaw_kd_decr)
+        btnTranslationPidYawKpIncrease = findViewById(R.id.translation_pid_yaw_kp_incr)
+        btnTranslationPidYawKpDecrease = findViewById(R.id.translation_pid_yaw_kp_decr)
+        btnTranslationPidYawKiIncrease = findViewById(R.id.translation_pid_yaw_ki_incr)
+        btnTranslationPidYawKiDecrease = findViewById(R.id.translation_pid_yaw_ki_decr)
+        btnTranslationPidYawKdIncrease = findViewById(R.id.translation_pid_yaw_kd_incr)
+        btnTranslationPidYawKdDecrease = findViewById(R.id.translation_pid_yaw_kd_decr)
 
-        tvGimbalPidPitchKp = findViewById(R.id.gimbal_pid_pitch_kp_text)
-        tvGimbalPidPitchKi = findViewById(R.id.gimbal_pid_pitch_ki_text)
-        tvGimbalPidPitchKd = findViewById(R.id.gimbal_pid_pitch_kd_text)
+        tvTranslationPidPitchKp = findViewById(R.id.translation_pid_pitch_kp_text)
+        tvTranslationPidPitchKi = findViewById(R.id.translation_pid_pitch_ki_text)
+        tvTranslationPidPitchKd = findViewById(R.id.translation_pid_pitch_kd_text)
 
-        tvGimbalPidRollKp = findViewById(R.id.gimbal_pid_roll_kp_text)
-        tvGimbalPidRollKi = findViewById(R.id.gimbal_pid_roll_ki_text)
-        tvGimbalPidRollKd = findViewById(R.id.gimbal_pid_roll_kd_text)
+        tvTranslationPidRollKp = findViewById(R.id.translation_pid_roll_kp_text)
+        tvTranslationPidRollKi = findViewById(R.id.translation_pid_roll_ki_text)
+        tvTranslationPidRollKd = findViewById(R.id.translation_pid_roll_kd_text)
 
-        tvGimbalPidYawKp = findViewById(R.id.gimbal_pid_yaw_kp_text)
-        tvGimbalPidYawKi = findViewById(R.id.gimbal_pid_yaw_ki_text)
-        tvGimbalPidYawKd = findViewById(R.id.gimbal_pid_yaw_kd_text)
+        tvTranslationPidYawKp = findViewById(R.id.translation_pid_yaw_kp_text)
+        tvTranslationPidYawKi = findViewById(R.id.translation_pid_yaw_ki_text)
+        tvTranslationPidYawKd = findViewById(R.id.translation_pid_yaw_kd_text)
 
         // Pitch
         setupPidTuneButton(
             btnTranslationPidPitchKpIncrease,
             tvTranslationPidPitchKp,
             "Kp",
-            { translationController?.kpPitch ?: 100.0 },
+            { translationController?.kpPitch ?: translationController?.DEFAULT_PITCH_KP },
             { translationController?.kpPitch = it },
             5.0
         )
@@ -557,7 +557,7 @@ class CameraActivity : AppCompatActivity() {
             btnTranslationPidPitchKpDecrease,
             tvTranslationPidPitchKp,
             "Kp",
-            { translationController?.kpPitch ?: 100.0 },
+            { translationController?.kpPitch ?: translationController?.DEFAULT_PITCH_KP },
             { translationController?.kpPitch = it },
             -5.0
         )
@@ -565,7 +565,7 @@ class CameraActivity : AppCompatActivity() {
             btnTranslationPidPitchKiIncrease,
             tvTranslationPidPitchKi,
             "Ki",
-            { translationController?.kiPitch ?: 0.0 },
+            { translationController?.kiPitch ?: translationController?.DEFAULT_PITCH_KI },
             { translationController?.kiPitch = it },
             0.1
         )
@@ -573,7 +573,7 @@ class CameraActivity : AppCompatActivity() {
             btnTranslationPidPitchKiDecrease,
             tvTranslationPidPitchKi,
             "Ki",
-            { translationController?.kiPitch ?: 0.0 },
+            { translationController?.kiPitch ?: translationController?.DEFAULT_PITCH_KI },
             { translationController?.kiPitch = it },
             -0.1
         )
@@ -581,7 +581,7 @@ class CameraActivity : AppCompatActivity() {
             btnTranslationPidPitchKdIncrease,
             tvTranslationPidPitchKd,
             "Kd",
-            { translationController?.kdPitch ?: 0.0 },
+            { translationController?.kdPitch ?: translationController?.DEFAULT_PITCH_KD },
             { translationController?.kdPitch = it },
             1.0
         )
@@ -589,7 +589,7 @@ class CameraActivity : AppCompatActivity() {
             btnTranslationPidPitchKdDecrease,
             tvTranslationPidPitchKd,
             "Kd",
-            { translationController?.kdPitch ?: 0.0 },
+            { translationController?.kdPitch ?: translationController?.DEFAULT_PITCH_KD },
             { translationController?.kdPitch = it },
             -1.0
         )
@@ -599,7 +599,7 @@ class CameraActivity : AppCompatActivity() {
             btnTranslationPidRollKpIncrease,
             tvTranslationPidRollKp,
             "Kp",
-            { translationController?.kpRoll ?: 100.0 },
+            { translationController?.kpRoll ?: translationController?.DEFAULT_ROLL_KP },
             { translationController?.kpRoll = it },
             5.0
         )
@@ -607,7 +607,7 @@ class CameraActivity : AppCompatActivity() {
             btnTranslationPidRollKpDecrease,
             tvTranslationPidRollKp,
             "Kp",
-            { translationController?.kpRoll ?: 100.0 },
+            { translationController?.kpRoll ?: translationController?.DEFAULT_ROLL_KP },
             { translationController?.kpRoll = it },
             -5.0
         )
@@ -615,7 +615,7 @@ class CameraActivity : AppCompatActivity() {
             btnTranslationPidRollKiIncrease,
             tvTranslationPidRollKi,
             "Ki",
-            { translationController?.kiRoll ?: 0.0 },
+            { translationController?.kiRoll ?: translationController?.DEFAULT_ROLL_KI },
             { translationController?.kiRoll = it },
             0.1
         )
@@ -623,7 +623,7 @@ class CameraActivity : AppCompatActivity() {
             btnTranslationPidRollKiDecrease,
             tvTranslationPidRollKi,
             "Ki",
-            { translationController?.kiRoll ?: 0.0 },
+            { translationController?.kiRoll ?: translationController?.DEFAULT_ROLL_KI },
             { translationController?.kiRoll = it },
             -0.1
         )
@@ -631,7 +631,7 @@ class CameraActivity : AppCompatActivity() {
             btnTranslationPidRollKdIncrease,
             tvTranslationPidRollKd,
             "Kd",
-            { translationController?.kdRoll ?: 0.0 },
+            { translationController?.kdRoll ?: translationController?.DEFAULT_ROLL_KD },
             { translationController?.kdRoll = it },
             1.0
         )
@@ -639,7 +639,7 @@ class CameraActivity : AppCompatActivity() {
             btnTranslationPidRollKdDecrease,
             tvTranslationPidRollKd,
             "Kd",
-            { translationController?.kdRoll ?: 0.0 },
+            { translationController?.kdRoll ?: translationController?.DEFAULT_ROLL_KD },
             { translationController?.kdRoll = it },
             -1.0
         )
@@ -649,7 +649,7 @@ class CameraActivity : AppCompatActivity() {
             btnTranslationPidYawKpIncrease,
             tvTranslationPidYawKp,
             "Kp",
-            { translationController?.kpYaw ?: 100.0 },
+            { translationController?.kpYaw ?: translationController?.DEFAULT_YAW_KP },
             { translationController?.kpYaw = it },
             5.0
         )
@@ -657,7 +657,7 @@ class CameraActivity : AppCompatActivity() {
             btnTranslationPidYawKpDecrease,
             tvTranslationPidYawKp,
             "Kp",
-            { translationController?.kpYaw ?: 100.0 },
+            { translationController?.kpYaw ?: translationController?.DEFAULT_YAW_KP },
             { translationController?.kpYaw = it },
             -5.0
         )
@@ -665,7 +665,7 @@ class CameraActivity : AppCompatActivity() {
             btnTranslationPidYawKiIncrease,
             tvTranslationPidYawKi,
             "Ki",
-            { translationController?.kiYaw ?: 0.0 },
+            { translationController?.kiYaw ?: translationController?.DEFAULT_YAW_KI },
             { translationController?.kiYaw = it },
             0.1
         )
@@ -673,7 +673,7 @@ class CameraActivity : AppCompatActivity() {
             btnTranslationPidYawKiDecrease,
             tvTranslationPidYawKi,
             "Ki",
-            { translationController?.kiYaw ?: 0.0 },
+            { translationController?.kiYaw ?: translationController?.DEFAULT_YAW_KI },
             { translationController?.kiYaw = it },
             -0.1
         )
@@ -681,7 +681,7 @@ class CameraActivity : AppCompatActivity() {
             btnTranslationPidYawKdIncrease,
             tvTranslationPidYawKd,
             "Kd",
-            { translationController?.kdYaw ?: 0.0 },
+            { translationController?.kdYaw ?: translationController?.DEFAULT_YAW_KD },
             { translationController?.kdYaw = it },
             1.0
         )
@@ -689,7 +689,7 @@ class CameraActivity : AppCompatActivity() {
             btnTranslationPidYawKdDecrease,
             tvTranslationPidYawKd,
             "Kd",
-            { translationController?.kdYaw ?: 0.0 },
+            { translationController?.kdYaw ?: translationController?.DEFAULT_YAW_KD },
             { translationController?.kdYaw = it },
             -1.0
         )
@@ -705,7 +705,7 @@ class CameraActivity : AppCompatActivity() {
                 override fun onProgressChanged(
                     seekBar: SeekBar?, progress: Int, fromUser: Boolean
                 ) {
-                    tvConfidence?.text = "Confidence: " + progress + "%"
+                    tvConfidence?.text = "Confidence: $progress%"
                     detector.setConfidenceThreshold(progress / 100.0f)
                 }
 
@@ -713,7 +713,7 @@ class CameraActivity : AppCompatActivity() {
 
                 override fun onStopTrackingTouch(seekBar: SeekBar?) {}
             })
-            tvConfidence?.text = "Confidence: " + seekBarConfidence!!.getProgress() + "%"
+            tvConfidence?.text = "Confidence: ${seekBarConfidence!!.progress}%"
             detector.setConfidenceThreshold(seekBarConfidence!!.progress / 100.0f)
         }
 
@@ -913,16 +913,17 @@ class CameraActivity : AppCompatActivity() {
         button: Button?,
         textView: TextView?,
         label: String,
-        getValue: () -> Double,
+        getValue: () -> Double?,
         setValue: (Double) -> Unit,
         delta: Double
     ) {
-        updatePidText(textView, label, getValue())
+        getValue()?.let { updatePidText(textView, label, it) }
 
         button?.setOnClickListener {
-            val newValue = getValue() + delta
+            val currentValue = getValue() ?: return@setOnClickListener
+            val newValue = currentValue + delta
             setValue(newValue)
-            updatePidText(textView, label, getValue())
+            updatePidText(textView, label, newValue)
         }
     }
 
