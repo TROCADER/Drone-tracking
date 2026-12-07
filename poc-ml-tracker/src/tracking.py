@@ -1,3 +1,5 @@
+from concurrent.futures import ProcessPoolExecutor
+
 from reid_model import DeepSORTFeatureExtractor
 from point_tracker import Tracker, weighted_mean_shift
 from time import perf_counter
@@ -22,7 +24,7 @@ assert weights.meta["categories"][PERSON_CLASS] == "person"
 
 
 DATASET = Path("./datasets/MOT15/train/")
-SEQ = "PETS09-S2L1"
+SEQ = "KITTI-13"
 
 
 def read_data(seq_path: Path):
@@ -358,13 +360,75 @@ def draw_gt_bb(gt_data, i, frame):
         )
 
 
+def generate_mot_challange_output(seq_path, output):
+    DETETECTION_THRESHOLD = 0.2
+    image_files = [item for item in os.scandir(seq_path / "img1") if item.is_file()]
+    image_files.sort(key=lambda p: p.name)
+
+    tracker = Tracker(
+        max_distance=0.04,
+        state_uncertainty=200,
+        measurement_noise=20,
+        process_noise=0.1,
+        max_age=2,
+        dt=1 / FPS,
+    )
+    with open(output, "w") as f:
+        for i, img_path in enumerate(image_files, start=1):
+            frame = cv2.imread(img_path.path)
+            prediction = predict_on_cv2_image(frame)
+            if frame is None:
+                continue
+
+            selected = select_boxes(prediction, DETETECTION_THRESHOLD, 0.05)
+            tracks = tracker.update(
+                torchvision.ops.box_convert(
+                    selected["boxes"], in_fmt="xyxy", out_fmt="xywh"
+                )
+            )
+
+            height, width = frame.shape[:2]
+
+            for tid, state in tracks.items():
+                bb_left, bb_top, bb_width, bb_height = state
+
+                f.write(
+                    f"{i},{tid},{bb_left*width},{bb_top*height},{bb_width*width},{bb_height*height},-1,-1,-1,-1\n"
+                )
+
+    print()
+
+
 # meta, gt_data = read_data(DATASET / SEQ)
 # save_video("datasets/presentation5hp/PXL_20261021_151133620.mp4", gt_data)
+def process_sequence(args):
+    seq_path, output_path = args
+    torch.set_num_threads(2)
+    print(f"Started {seq_path}")
+    generate_mot_challange_output(Path(seq_path), output_path)
+    print(f"Finished {seq_path}")
 
 
-frame = cv2.imread("datasets/presentation5hp/Screenshot 2026-10-21 203701.png")
-predictions = predict_on_cv2_image(frame)
-draw_predicitons(frame, select_boxes(predictions, 0.1, 0.1))
-cv2.imwrite("./box-example.png", frame)
+def main():
+    target = Path(
+        r"C:\Users\caspe\repos\uni\drone-tracking-project\TrackEval\data\trackers\mot_challenge\MOT15-train\dot-tracker\data"
+    )
 
-cv2.waitKey(0)
+    tasks = [
+        (seq.path, str(target / f"{seq.name}.txt"))
+        for seq in os.scandir(DATASET)
+        if seq.is_dir()
+    ]
+
+    with ProcessPoolExecutor(max_workers=8) as executor:
+        list(executor.map(process_sequence, tasks))
+    # frame = cv2.imread("datasets/presentation5hp/Screenshot 2026-10-21 203701.png")
+    # predictions = predict_on_cv2_image(frame)
+    # draw_predicitons(frame, select_boxes(predictions, 0.1, 0.1))
+    # cv2.imwrite("./box-example.png", frame)
+
+    # cv2.waitKey(0)
+
+
+if __name__ == "__main__":
+    main()
