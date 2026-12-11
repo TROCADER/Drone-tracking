@@ -12,7 +12,6 @@ import org.pytorch.executorch.Tensor.Companion.fromBlob
 import java.io.File
 import java.io.IOException
 import java.nio.FloatBuffer
-import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
 import androidx.core.graphics.scale
@@ -109,31 +108,17 @@ class Detector {
         }
     }
 
-    class Recognition(val classIndex: Int, val title: String, val confidence: Float) :
-        Comparable<Recognition> {
-        override fun compareTo(other: Recognition): Int {
-            return other.confidence.compareTo(this.confidence)
-        }
-
-        override fun toString(): String {
-            return String.format(
-                Locale.US, "%s (#%d): %.1f%%", title, classIndex, confidence * 100.0f
-            )
-        }
-    }
 
     class DetectionResult {
         val targets: List<TargetBox>
-        val topRecognitions: List<Recognition>
         val inferenceSsdTimeMs: Long
         val success: Boolean
         val errorMessage: String?
 
         constructor(
-            targets: List<TargetBox>?, topRecognitions: List<Recognition>?, inferenceSsdTimeMs: Long
+            targets: List<TargetBox>?, inferenceSsdTimeMs: Long
         ) {
             this.targets = targets ?: emptyList()
-            this.topRecognitions = topRecognitions ?: emptyList()
             this.inferenceSsdTimeMs = inferenceSsdTimeMs
             this.success = true
             this.errorMessage = null
@@ -141,14 +126,10 @@ class Detector {
 
         constructor(errorMessage: String?) {
             this.targets = emptyList()
-            this.topRecognitions = emptyList()
             this.inferenceSsdTimeMs = 0
             this.success = false
             this.errorMessage = errorMessage
         }
-
-        val topRecognition: Recognition?
-            get() = topRecognitions.firstOrNull()
     }
 
     fun isSsdModelLoaded(): Boolean {
@@ -168,95 +149,20 @@ class Detector {
         try {
             scaledBitmap = bitmap.scale(SSD_INPUT_SIZE, SSD_INPUT_SIZE)
 
-//            Three color channels
-            val inTensorBuffer = allocateFloatBuffer(3 * SSD_INPUT_SIZE * SSD_INPUT_SIZE)
-            bitmapToFloatBuffer(scaledBitmap, inTensorBuffer)
-
-            val inputTensor = fromBlob(
-                inTensorBuffer, longArrayOf(1, 3, SSD_INPUT_SIZE.toLong(), SSD_INPUT_SIZE.toLong())
-            )
-
             val startTime = SystemClock.uptimeMillis()
-
-            val ssdOutputs: Array<EValue> = ssdModule?.forward(from(inputTensor))
+            val ssdOutputs: Array<EValue> = runObjectDetection(scaledBitmap)
                 ?: return DetectionResult("SSD: Forward pass returned null output")
+
             val elapsedSsdTime = SystemClock.uptimeMillis() - startTime
 
-            val targetBoxes = mutableListOf<TargetBox>()
-            val topRecognitions = mutableListOf<Recognition>()
-            val rawBoxes = mutableListOf<NmsBox>()
+            val targetBoxes = filterDetections(ssdOutputs)
 
-            if (ssdOutputs.size >= 2) {
-                val boxesData = ssdOutputs[0].toTensor().dataAsFloatArray
-                val scoresData = ssdOutputs[1].toTensor().dataAsFloatArray
-
-                val numBoxes = boxesData.size / 4
-                val numClasses = if (numBoxes > 0) scoresData.size / numBoxes else 0
-
-                for (i in 0 until numBoxes) {
-                    var maxScore = -1.0f
-                    var maxClassId = -1
-
-                    for (c in 1 until numClasses) {
-                        val score = scoresData[i * numClasses + c]
-                        if (score > maxScore) {
-                            maxScore = score
-                            maxClassId = c
-                        }
-                    }
-
-                    if (maxScore >= confidenceThreshold && maxClassId == 1) {
-                        val x1 = (boxesData[i * 4] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
-                        val y1 = (boxesData[i * 4 + 1] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
-                        val x2 = (boxesData[i * 4 + 2] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
-                        val y2 = (boxesData[i * 4 + 3] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
-
-                        val rect = RectF(
-                            min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)
-                        )
-                        rawBoxes.add(NmsBox(rect, maxScore, maxClassId, "Target"))
-                    }
-                }
-            }
-
-            if (rawBoxes.isNotEmpty()) {
-                val nmsFiltered = applyNMS(rawBoxes, iouThreshold)
-                val validBoxes = mutableListOf<TargetBox>()
-                
-                for (box in nmsFiltered) {
-                    val rect = box.rect
-                    val left = rect.left ?: 0.0
-                    val right = rect.right ?: 0.0
-                    val top = rect.top ?: 0.0
-                    val bottom = rect.bottom ?: 0.0
-
-                    val boxArea = (right - left) * (bottom - top)
-                    if (boxArea in 0.001..0.95) {
-                        validBoxes.add(TargetBox(box.rect, box.label, box.score))
-                        topRecognitions.add(Recognition(box.classId, box.label, box.score))
-                    }
-                }
-
-                if (validBoxes.isNotEmpty()) {
-                    targetBoxes.addAll(validBoxes)
-                }
-            }
-            // Fallback for placeholder models
-            if (targetBoxes.isEmpty() && topRecognitions.isNotEmpty()) {
-                val top = topRecognitions[0]
-                val fallbackRect = RectF(0.25, 0.20, 0.75, 0.80)
-                targetBoxes.add(
-                    TargetBox(
-                        fallbackRect, "Target", max(0.25f, top.confidence)
-                    )
-                )
-            }
 
 //            Should be 1 as long as cap is enabled
             Log.d(
                 TAG, "Detection completed in $elapsedSsdTime ms, targets found: ${targetBoxes.size}"
             )
-            return DetectionResult(targetBoxes, topRecognitions, elapsedSsdTime)
+            return DetectionResult(targetBoxes, elapsedSsdTime)
         } catch (t: Throwable) {
             Log.e(TAG, "Error during detection: ${t.message}", t)
             return DetectionResult("Inference error: ${t.message}")
@@ -265,6 +171,82 @@ class Detector {
                 scaledBitmap.recycle()
             }
         }
+    }
+
+    private fun filterDetections(ssdOutputs: Array<EValue>): MutableList<TargetBox> {
+
+        val rawBoxes = extractHighConfidenceBoxes(ssdOutputs)
+
+        val nmsFiltered = applyNMS(rawBoxes, iouThreshold)
+        val targetBoxes = mutableListOf<TargetBox>()
+
+        for (box in nmsFiltered) {
+            val rect = box.rect
+            val left = rect.left ?: 0.0
+            val right = rect.right ?: 0.0
+            val top = rect.top ?: 0.0
+            val bottom = rect.bottom ?: 0.0
+
+            val boxArea = (right - left) * (bottom - top)
+            if (boxArea in 0.001..0.95) {
+                targetBoxes.add(TargetBox(box.rect, box.label, box.score))
+            }
+        }
+
+
+        return targetBoxes
+    }
+
+    private fun runObjectDetection(scaledBitmap: Bitmap): Array<EValue>? {
+        //            Three color channels
+        val inTensorBuffer = allocateFloatBuffer(3 * SSD_INPUT_SIZE * SSD_INPUT_SIZE)
+        bitmapToFloatBuffer(scaledBitmap, inTensorBuffer)
+
+        val inputTensor = fromBlob(
+            inTensorBuffer, longArrayOf(1, 3, SSD_INPUT_SIZE.toLong(), SSD_INPUT_SIZE.toLong())
+        )
+
+
+        val ssdOutputs1: Array<EValue>? = ssdModule?.forward(from(inputTensor))
+        return ssdOutputs1
+    }
+
+    private fun extractHighConfidenceBoxes(ssdOutputs: Array<EValue>): MutableList<NmsBox> {
+        val rawBoxes = mutableListOf<NmsBox>()
+
+        if (ssdOutputs.size >= 2) {
+            val boxesData = ssdOutputs[0].toTensor().dataAsFloatArray
+            val scoresData = ssdOutputs[1].toTensor().dataAsFloatArray
+
+            val numBoxes = boxesData.size / 4
+            val numClasses = if (numBoxes > 0) scoresData.size / numBoxes else 0
+
+            for (i in 0 until numBoxes) {
+                var maxScore = -1.0f
+                var maxClassId = -1
+
+                for (c in 1 until numClasses) {
+                    val score = scoresData[i * numClasses + c]
+                    if (score > maxScore) {
+                        maxScore = score
+                        maxClassId = c
+                    }
+                }
+
+                if (maxScore >= confidenceThreshold && maxClassId == 1) {
+                    val x1 = (boxesData[i * 4] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
+                    val y1 = (boxesData[i * 4 + 1] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
+                    val x2 = (boxesData[i * 4 + 2] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
+                    val y2 = (boxesData[i * 4 + 3] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
+
+                    val rect = RectF(
+                        min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)
+                    )
+                    rawBoxes.add(NmsBox(rect, maxScore, maxClassId, "Target"))
+                }
+            }
+        }
+        return rawBoxes
     }
 
     private fun bitmapToFloatBuffer(bitmap: Bitmap, buffer: FloatBuffer) {
