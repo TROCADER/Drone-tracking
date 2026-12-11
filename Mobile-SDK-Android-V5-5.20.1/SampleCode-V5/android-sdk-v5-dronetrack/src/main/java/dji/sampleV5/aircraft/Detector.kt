@@ -181,15 +181,7 @@ class Detector {
                     targetBoxes.addAll(validBoxes)
                 }
             }
-            // Fallback for placeholder models
-            if (targetBoxes.isEmpty()) {
-                val fallbackRect = RectF(0.25, 0.20, 0.75, 0.80)
-                targetBoxes.add(
-                    TargetBox(
-                        fallbackRect, "Target", 0.25f
-                    )
-                )
-            }
+
 
 //            Should be 1 as long as cap is enabled
             Log.d(
