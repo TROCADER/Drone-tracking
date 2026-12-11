@@ -43,17 +43,17 @@ class Detector {
         this.iouThreshold = threshold
     }
 
-    class NmsBox(
+    class RawTargetBox(
         val rect: RectF,
+        val label: String,
         val score: Float,
-        val classId: Int,
-        val label: String
     )
 
     data class TargetBox(
         val rect: RectF,
         val label: String,
-        val score: Float
+        val score: Float,
+        val featureVector: FloatArray?,
     )
 
     @Throws(IOException::class)
@@ -155,8 +155,8 @@ class Detector {
 
             val elapsedSsdTime = SystemClock.uptimeMillis() - startTime
 
-            val targetBoxes = filterDetections(ssdOutputs)
-
+            val rawTargetBoxes = filterDetections(ssdOutputs)
+            val targetBoxes = attachFeatureVectors(bitmap,rawTargetBoxes)
 
 //            Should be 1 as long as cap is enabled
             Log.d(
@@ -173,12 +173,21 @@ class Detector {
         }
     }
 
-    private fun filterDetections(ssdOutputs: Array<EValue>): MutableList<TargetBox> {
+    private fun attachFeatureVectors(
+        bitmap: Bitmap,
+        rawTargetBoxes: MutableList<RawTargetBox>
+    ): List<TargetBox> {
+        return rawTargetBoxes.map {
+            TargetBox(it.rect, it.label, it.score, featureVector = extractFeature(bitmap, it.rect))
+        }
+    }
+
+    private fun filterDetections(ssdOutputs: Array<EValue>): MutableList<RawTargetBox> {
 
         val rawBoxes = extractHighConfidenceBoxes(ssdOutputs)
 
         val nmsFiltered = applyNMS(rawBoxes, iouThreshold)
-        val targetBoxes = mutableListOf<TargetBox>()
+        val targetBoxes = mutableListOf<RawTargetBox>()
 
         for (box in nmsFiltered) {
             val rect = box.rect
@@ -189,7 +198,7 @@ class Detector {
 
             val boxArea = (right - left) * (bottom - top)
             if (boxArea in 0.001..0.95) {
-                targetBoxes.add(TargetBox(box.rect, box.label, box.score))
+                targetBoxes.add(RawTargetBox(box.rect, box.label, box.score))
             }
         }
 
@@ -211,8 +220,8 @@ class Detector {
         return ssdOutputs1
     }
 
-    private fun extractHighConfidenceBoxes(ssdOutputs: Array<EValue>): MutableList<NmsBox> {
-        val rawBoxes = mutableListOf<NmsBox>()
+    private fun extractHighConfidenceBoxes(ssdOutputs: Array<EValue>): MutableList<RawTargetBox> {
+        val rawBoxes = mutableListOf<RawTargetBox>()
 
         if (ssdOutputs.size >= 2) {
             val boxesData = ssdOutputs[0].toTensor().dataAsFloatArray
@@ -242,7 +251,7 @@ class Detector {
                     val rect = RectF(
                         min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)
                     )
-                    rawBoxes.add(NmsBox(rect, maxScore, maxClassId, "Target"))
+                    rawBoxes.add(RawTargetBox(rect, "Target", maxScore))
                 }
             }
         }
@@ -269,10 +278,13 @@ class Detector {
         }
     }
 
-    private fun applyNMS(boxes: MutableList<NmsBox>, iouThreshold: Float): MutableList<NmsBox> {
+    private fun applyNMS(
+        boxes: MutableList<RawTargetBox>,
+        iouThreshold: Float
+    ): MutableList<RawTargetBox> {
         boxes.sortByDescending { it.score }
 
-        val selected = mutableListOf<NmsBox>()
+        val selected = mutableListOf<RawTargetBox>()
         for (box in boxes) {
             var keep = true
             for (selectedBox in selected) {
