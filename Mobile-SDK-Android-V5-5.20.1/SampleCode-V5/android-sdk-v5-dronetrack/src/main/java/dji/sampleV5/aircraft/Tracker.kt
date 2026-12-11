@@ -101,7 +101,7 @@ class Tracker {
                 gallery.addToGallery(bestFeature, SystemClock.uptimeMillis())
             }
         } else if (selectedBox != null) {
-            val fallbackFeature = detector.extractFeature(bitmap, selectedBox.rect)
+            val fallbackFeature = bestFeature;
             gallery.addToGallery(fallbackFeature, SystemClock.uptimeMillis())
         }
 
