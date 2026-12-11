@@ -109,31 +109,17 @@ class Detector {
         }
     }
 
-    class Recognition(val classIndex: Int, val title: String, val confidence: Float) :
-        Comparable<Recognition> {
-        override fun compareTo(other: Recognition): Int {
-            return other.confidence.compareTo(this.confidence)
-        }
-
-        override fun toString(): String {
-            return String.format(
-                Locale.US, "%s (#%d): %.1f%%", title, classIndex, confidence * 100.0f
-            )
-        }
-    }
 
     class DetectionResult {
         val targets: List<TargetBox>
-        val topRecognitions: List<Recognition>
         val inferenceSsdTimeMs: Long
         val success: Boolean
         val errorMessage: String?
 
         constructor(
-            targets: List<TargetBox>?, topRecognitions: List<Recognition>?, inferenceSsdTimeMs: Long
+            targets: List<TargetBox>?, inferenceSsdTimeMs: Long
         ) {
             this.targets = targets ?: emptyList()
-            this.topRecognitions = topRecognitions ?: emptyList()
             this.inferenceSsdTimeMs = inferenceSsdTimeMs
             this.success = true
             this.errorMessage = null
@@ -141,14 +127,10 @@ class Detector {
 
         constructor(errorMessage: String?) {
             this.targets = emptyList()
-            this.topRecognitions = emptyList()
             this.inferenceSsdTimeMs = 0
             this.success = false
             this.errorMessage = errorMessage
         }
-
-        val topRecognition: Recognition?
-            get() = topRecognitions.firstOrNull()
     }
 
     fun isSsdModelLoaded(): Boolean {
@@ -183,7 +165,6 @@ class Detector {
             val elapsedSsdTime = SystemClock.uptimeMillis() - startTime
 
             val targetBoxes = mutableListOf<TargetBox>()
-            val topRecognitions = mutableListOf<Recognition>()
 
             val rawBoxes = extractHighConfidenceBoxes(ssdOutputs)
 
@@ -201,7 +182,6 @@ class Detector {
                     val boxArea = (right - left) * (bottom - top)
                     if (boxArea in 0.001..0.95) {
                         validBoxes.add(TargetBox(box.rect, box.label, box.score))
-                        topRecognitions.add(Recognition(box.classId, box.label, box.score))
                     }
                 }
 
@@ -210,12 +190,11 @@ class Detector {
                 }
             }
             // Fallback for placeholder models
-            if (targetBoxes.isEmpty() && topRecognitions.isNotEmpty()) {
-                val top = topRecognitions[0]
+            if (targetBoxes.isEmpty()) {
                 val fallbackRect = RectF(0.25, 0.20, 0.75, 0.80)
                 targetBoxes.add(
                     TargetBox(
-                        fallbackRect, "Target", max(0.25f, top.confidence)
+                        fallbackRect, "Target", 0.25f
                     )
                 )
             }
@@ -224,7 +203,7 @@ class Detector {
             Log.d(
                 TAG, "Detection completed in $elapsedSsdTime ms, targets found: ${targetBoxes.size}"
             )
-            return DetectionResult(targetBoxes, topRecognitions, elapsedSsdTime)
+            return DetectionResult(targetBoxes, elapsedSsdTime)
         } catch (t: Throwable) {
             Log.e(TAG, "Error during detection: ${t.message}", t)
             return DetectionResult("Inference error: ${t.message}")
