@@ -35,8 +35,6 @@ class Tracker {
 
     fun track(
         targets: List<TargetBox>,
-        bitmap: Bitmap,
-        detector: Detector,
         gimbalPitchSpeed: Double = 0.0,
         gimbalYawSpeed: Double = 0.0,
         gimbalRollSpeed: Double = 0.0
@@ -51,7 +49,7 @@ class Tracker {
                 kFilter = Kalman(initialTarget.rect)
                 missedFrames = 0
                 val startTime = SystemClock.uptimeMillis()
-                gallery.addToGallery(detector.extractFeature(bitmap, initialTarget.rect), Long.MAX_VALUE)
+                gallery.addToGallery( initialTarget.featureVector, Long.MAX_VALUE)
                 lastReidTimeMs = SystemClock.uptimeMillis() - startTime
                 return initialTarget
             }
@@ -73,7 +71,7 @@ class Tracker {
         kalmanFilter.predict(u)
 
         val startTime = SystemClock.uptimeMillis()
-        val selection = selectTargetBox(targets, detector, bitmap)
+        val selection = selectTargetBox(targets)
         lastReidTimeMs = SystemClock.uptimeMillis() - startTime
 
         if (selection != null) {
@@ -85,7 +83,7 @@ class Tracker {
                 reset()
                 return null
             }
-            return TargetBox(kalmanFilter.currentEstimateRect(), "Target", 1.0f)
+            return TargetBox(kalmanFilter.currentEstimateRect(), "Target", 1.0f, null)
         }
     }
 
@@ -113,14 +111,13 @@ class Tracker {
         return TargetBox(
             kalmanFilter.currentEstimateRect(),
             selectedBox.label,
-            selectedBox.score
+            selectedBox.score,
+            bestFeature
         )
     }
 
     private fun selectTargetBox(
         targets: List<TargetBox>,
-        detector: Detector,
-        bitmap: Bitmap
     ): Pair<TargetBox, TargetFeature>? {
         //TODO: We should probobly error here. This should
         //      never be called with uninitalized Kalman filter
@@ -134,7 +131,7 @@ class Tracker {
         var bestFeature: TargetFeature? = null
 
         for (box in targets) {
-            val feature = detector.extractFeature(bitmap, box.rect) ?: continue
+            val feature = box.featureVector ?: continue
             for (targetFeature in gallery.targetFeatureGallery) {
                 if (targetFeature == null) continue
 

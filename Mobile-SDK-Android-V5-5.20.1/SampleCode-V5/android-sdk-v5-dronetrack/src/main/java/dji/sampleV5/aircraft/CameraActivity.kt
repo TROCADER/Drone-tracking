@@ -824,8 +824,6 @@ class CameraActivity : AppCompatActivity() {
             trackedTarget = if (trackingActive) {
                 tracker.track(
                     result.targets,
-                    bitmap,
-                    detector,
                     gimbalController?.lastCommandedGimbalPitchSpeed ?: 0.0,
                     gimbalController?.lastCommandedGimbalYawSpeed ?: 0.0,
                     gimbalController?.lastCommandedGimbalRollSpeed ?: 0.0
