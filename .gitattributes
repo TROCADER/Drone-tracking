@@ -1,0 +1,4 @@
+Mobile-SDK-Android-V5-5.20.1/SampleCode-V5/android-sdk-v5-dronetrack/src/main/assets/reid_resnet50_vulkan.pte filter=lfs diff=lfs merge=lfs -text
+Mobile-SDK-Android-V5-5.20.1/SampleCode-V5/android-sdk-v5-dronetrack/src/main/assets/reid_resnet50_xnnpack.pte filter=lfs diff=lfs merge=lfs -text
+Mobile-SDK-Android-V5-5.20.1/SampleCode-V5/android-sdk-v5-dronetrack/src/main/assets/ssdlite320_mobilenet_v3_vulkan.pte filter=lfs diff=lfs merge=lfs -text
+Mobile-SDK-Android-V5-5.20.1/SampleCode-V5/android-sdk-v5-dronetrack/src/main/assets/ssdlite320_mobilenet_v3_xnnpack.pte filter=lfs diff=lfs merge=lfs -text
