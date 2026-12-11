@@ -12,7 +12,6 @@ import org.pytorch.executorch.Tensor.Companion.fromBlob
 import java.io.File
 import java.io.IOException
 import java.nio.FloatBuffer
-import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
 import androidx.core.graphics.scale
@@ -156,31 +155,7 @@ class Detector {
 
             val elapsedSsdTime = SystemClock.uptimeMillis() - startTime
 
-            val targetBoxes = mutableListOf<TargetBox>()
-
-            val rawBoxes = extractHighConfidenceBoxes(ssdOutputs)
-
-            if (rawBoxes.isNotEmpty()) {
-                val nmsFiltered = applyNMS(rawBoxes, iouThreshold)
-                val validBoxes = mutableListOf<TargetBox>()
-                
-                for (box in nmsFiltered) {
-                    val rect = box.rect
-                    val left = rect.left ?: 0.0
-                    val right = rect.right ?: 0.0
-                    val top = rect.top ?: 0.0
-                    val bottom = rect.bottom ?: 0.0
-
-                    val boxArea = (right - left) * (bottom - top)
-                    if (boxArea in 0.001..0.95) {
-                        validBoxes.add(TargetBox(box.rect, box.label, box.score))
-                    }
-                }
-
-                if (validBoxes.isNotEmpty()) {
-                    targetBoxes.addAll(validBoxes)
-                }
-            }
+            val targetBoxes = filterDetections(ssdOutputs)
 
 
 //            Should be 1 as long as cap is enabled
@@ -196,6 +171,36 @@ class Detector {
                 scaledBitmap.recycle()
             }
         }
+    }
+
+    private fun filterDetections(ssdOutputs: Array<EValue>): MutableList<TargetBox> {
+        val targetBoxes = mutableListOf<TargetBox>()
+
+        val rawBoxes = extractHighConfidenceBoxes(ssdOutputs)
+
+        if (rawBoxes.isNotEmpty()) {
+            val nmsFiltered = applyNMS(rawBoxes, iouThreshold)
+            val validBoxes = mutableListOf<TargetBox>()
+
+            for (box in nmsFiltered) {
+                val rect = box.rect
+                val left = rect.left ?: 0.0
+                val right = rect.right ?: 0.0
+                val top = rect.top ?: 0.0
+                val bottom = rect.bottom ?: 0.0
+
+                val boxArea = (right - left) * (bottom - top)
+                if (boxArea in 0.001..0.95) {
+                    validBoxes.add(TargetBox(box.rect, box.label, box.score))
+                }
+            }
+
+            if (validBoxes.isNotEmpty()) {
+                targetBoxes.addAll(validBoxes)
+            }
+        }
+
+        return targetBoxes
     }
 
     private fun runObjectDetection(scaledBitmap: Bitmap): Array<EValue>? {
