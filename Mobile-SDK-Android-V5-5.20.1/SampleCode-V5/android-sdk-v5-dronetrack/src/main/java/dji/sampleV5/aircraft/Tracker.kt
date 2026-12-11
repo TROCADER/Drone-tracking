@@ -71,7 +71,6 @@ class Tracker {
 
         kalmanFilter.updateTimeStep(actualDt)
         kalmanFilter.predict(u)
-        val trackedRect = kalmanFilter.currentEstimateRect()
 
         val startTime = SystemClock.uptimeMillis()
         val selection = selectTargetBox(targets, detector, bitmap)
@@ -108,9 +107,8 @@ class Tracker {
         missedFrames = 0
 
         //FIXME: Deeply sus
-        if (bestFeature != null) {
-            gallery.addToGallery(bestFeature, SystemClock.uptimeMillis())
-        }
+        gallery.addToGallery(bestFeature, SystemClock.uptimeMillis())
+
 
         return TargetBox(
             kalmanFilter.currentEstimateRect(),
