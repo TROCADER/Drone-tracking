@@ -184,40 +184,8 @@ class Detector {
 
             val targetBoxes = mutableListOf<TargetBox>()
             val topRecognitions = mutableListOf<Recognition>()
-            val rawBoxes = mutableListOf<NmsBox>()
 
-            if (ssdOutputs.size >= 2) {
-                val boxesData = ssdOutputs[0].toTensor().dataAsFloatArray
-                val scoresData = ssdOutputs[1].toTensor().dataAsFloatArray
-
-                val numBoxes = boxesData.size / 4
-                val numClasses = if (numBoxes > 0) scoresData.size / numBoxes else 0
-
-                for (i in 0 until numBoxes) {
-                    var maxScore = -1.0f
-                    var maxClassId = -1
-
-                    for (c in 1 until numClasses) {
-                        val score = scoresData[i * numClasses + c]
-                        if (score > maxScore) {
-                            maxScore = score
-                            maxClassId = c
-                        }
-                    }
-
-                    if (maxScore >= confidenceThreshold && maxClassId == 1) {
-                        val x1 = (boxesData[i * 4] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
-                        val y1 = (boxesData[i * 4 + 1] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
-                        val x2 = (boxesData[i * 4 + 2] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
-                        val y2 = (boxesData[i * 4 + 3] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
-
-                        val rect = RectF(
-                            min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)
-                        )
-                        rawBoxes.add(NmsBox(rect, maxScore, maxClassId, "Target"))
-                    }
-                }
-            }
+            val rawBoxes = extractHighConfidenceBoxes(ssdOutputs)
 
             if (rawBoxes.isNotEmpty()) {
                 val nmsFiltered = applyNMS(rawBoxes, iouThreshold)
@@ -265,6 +233,44 @@ class Detector {
                 scaledBitmap.recycle()
             }
         }
+    }
+
+    private fun extractHighConfidenceBoxes(ssdOutputs: Array<EValue>): MutableList<NmsBox> {
+        val rawBoxes = mutableListOf<NmsBox>()
+
+        if (ssdOutputs.size >= 2) {
+            val boxesData = ssdOutputs[0].toTensor().dataAsFloatArray
+            val scoresData = ssdOutputs[1].toTensor().dataAsFloatArray
+
+            val numBoxes = boxesData.size / 4
+            val numClasses = if (numBoxes > 0) scoresData.size / numBoxes else 0
+
+            for (i in 0 until numBoxes) {
+                var maxScore = -1.0f
+                var maxClassId = -1
+
+                for (c in 1 until numClasses) {
+                    val score = scoresData[i * numClasses + c]
+                    if (score > maxScore) {
+                        maxScore = score
+                        maxClassId = c
+                    }
+                }
+
+                if (maxScore >= confidenceThreshold && maxClassId == 1) {
+                    val x1 = (boxesData[i * 4] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
+                    val y1 = (boxesData[i * 4 + 1] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
+                    val x2 = (boxesData[i * 4 + 2] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
+                    val y2 = (boxesData[i * 4 + 3] / SSD_INPUT_SIZE).toDouble().coerceIn(0.0, 1.0)
+
+                    val rect = RectF(
+                        min(x1, x2), min(y1, y2), max(x1, x2), max(y1, y2)
+                    )
+                    rawBoxes.add(NmsBox(rect, maxScore, maxClassId, "Target"))
+                }
+            }
+        }
+        return rawBoxes
     }
 
     private fun bitmapToFloatBuffer(bitmap: Bitmap, buffer: FloatBuffer) {
