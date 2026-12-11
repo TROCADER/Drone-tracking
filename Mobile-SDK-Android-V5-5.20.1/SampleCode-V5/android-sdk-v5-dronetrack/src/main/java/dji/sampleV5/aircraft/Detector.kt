@@ -150,18 +150,10 @@ class Detector {
         try {
             scaledBitmap = bitmap.scale(SSD_INPUT_SIZE, SSD_INPUT_SIZE)
 
-//            Three color channels
-            val inTensorBuffer = allocateFloatBuffer(3 * SSD_INPUT_SIZE * SSD_INPUT_SIZE)
-            bitmapToFloatBuffer(scaledBitmap, inTensorBuffer)
-
-            val inputTensor = fromBlob(
-                inTensorBuffer, longArrayOf(1, 3, SSD_INPUT_SIZE.toLong(), SSD_INPUT_SIZE.toLong())
-            )
-
             val startTime = SystemClock.uptimeMillis()
-
-            val ssdOutputs: Array<EValue> = ssdModule?.forward(from(inputTensor))
+            val ssdOutputs: Array<EValue> = runObjectDetection(scaledBitmap)
                 ?: return DetectionResult("SSD: Forward pass returned null output")
+
             val elapsedSsdTime = SystemClock.uptimeMillis() - startTime
 
             val targetBoxes = mutableListOf<TargetBox>()
@@ -212,6 +204,20 @@ class Detector {
                 scaledBitmap.recycle()
             }
         }
+    }
+
+    private fun runObjectDetection(scaledBitmap: Bitmap): Array<EValue>? {
+        //            Three color channels
+        val inTensorBuffer = allocateFloatBuffer(3 * SSD_INPUT_SIZE * SSD_INPUT_SIZE)
+        bitmapToFloatBuffer(scaledBitmap, inTensorBuffer)
+
+        val inputTensor = fromBlob(
+            inTensorBuffer, longArrayOf(1, 3, SSD_INPUT_SIZE.toLong(), SSD_INPUT_SIZE.toLong())
+        )
+
+
+        val ssdOutputs1: Array<EValue>? = ssdModule?.forward(from(inputTensor))
+        return ssdOutputs1
     }
 
     private fun extractHighConfidenceBoxes(ssdOutputs: Array<EValue>): MutableList<NmsBox> {
