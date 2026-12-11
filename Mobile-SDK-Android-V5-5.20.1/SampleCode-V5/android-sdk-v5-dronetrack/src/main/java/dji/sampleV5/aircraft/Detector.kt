@@ -174,31 +174,25 @@ class Detector {
     }
 
     private fun filterDetections(ssdOutputs: Array<EValue>): MutableList<TargetBox> {
-        val targetBoxes = mutableListOf<TargetBox>()
 
         val rawBoxes = extractHighConfidenceBoxes(ssdOutputs)
 
-        if (rawBoxes.isNotEmpty()) {
-            val nmsFiltered = applyNMS(rawBoxes, iouThreshold)
-            val validBoxes = mutableListOf<TargetBox>()
+        val nmsFiltered = applyNMS(rawBoxes, iouThreshold)
+        val targetBoxes = mutableListOf<TargetBox>()
 
-            for (box in nmsFiltered) {
-                val rect = box.rect
-                val left = rect.left ?: 0.0
-                val right = rect.right ?: 0.0
-                val top = rect.top ?: 0.0
-                val bottom = rect.bottom ?: 0.0
+        for (box in nmsFiltered) {
+            val rect = box.rect
+            val left = rect.left ?: 0.0
+            val right = rect.right ?: 0.0
+            val top = rect.top ?: 0.0
+            val bottom = rect.bottom ?: 0.0
 
-                val boxArea = (right - left) * (bottom - top)
-                if (boxArea in 0.001..0.95) {
-                    validBoxes.add(TargetBox(box.rect, box.label, box.score))
-                }
-            }
-
-            if (validBoxes.isNotEmpty()) {
-                targetBoxes.addAll(validBoxes)
+            val boxArea = (right - left) * (bottom - top)
+            if (boxArea in 0.001..0.95) {
+                targetBoxes.add(TargetBox(box.rect, box.label, box.score))
             }
         }
+
 
         return targetBoxes
     }
