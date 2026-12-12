@@ -1,6 +1,8 @@
-apply plugin: 'com.android.application'
-apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-kapt'
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.kapt)
+}
 
 android {
     namespace "dji.sampleV5.aircraft"
@@ -106,38 +108,36 @@ android {
 }
 
 dependencies {
-    implementation 'androidx.fragment:fragment:1.9.1'
-    implementation 'com.google.android.material:material:1.14.0'
-
     /** <-----------------依赖MSDK--------------------> **/
-    compileOnly deps.aircraftProvided
-    implementation deps.aircraft
+    compileOnly libs.dji.sdk.aircraftProvided
+    implementation libs.dji.sdk.aircraft
 
     /** <-----------------sample所需--------------------> **/
     implementation project(':uxsdk')
-    implementation deps.appcompat
-    implementation deps.constraintLayout
-    implementation deps.aacCommon
-    implementation deps.aacRuntime
-    implementation deps.kotlinLib
-    implementation deps.ktxCore
-    implementation deps.ktxFrag
-    implementation deps.ktxNavigation
-    implementation deps.ktxNavigationUi
-    implementation deps.recyclerview
-    implementation deps.legacySupport
-    implementation deps.lifecycleViewModel
-    implementation deps.lifecycleLiveData
-    implementation deps.leakcanary
-    implementation deps.xcrash
-    implementation deps.glide
-    implementation deps.dynamicanimation
-    implementation deps.expandedit
-    implementation deps.rx3Kt
-    implementation deps.dom
-    kapt deps.glidecompiler
-    implementation deps.lynx
+    implementation libs.androidx.appcompat
+    implementation libs.androidx.constraintlayout
+    implementation libs.androidx.arch.core.common
+    implementation libs.androidx.arch.core.runtime
+    implementation libs.kotlin.stdlib.jdk7
+    implementation libs.androidx.core.ktx
+    implementation libs.androidx.fragment.ktx
+    implementation libs.androidx.navigation.fragment.ktx
+    implementation libs.androidx.navigation.ui.ktx
+    implementation libs.androidx.recyclerview
+    implementation libs.androidx.legacy.support.v4
+    implementation libs.androidx.lifecycle.viewmodel
+    implementation libs.androidx.lifecycle.livedata
+    implementation libs.material
+    implementation libs.leakcanary.android
+    implementation libs.xcrash.android
+    implementation libs.glide
+    implementation libs.androidx.dynamicanimation
+    implementation libs.expandable.hint.text
+    implementation libs.rxjava3.kotlin
+    implementation libs.dom4j
+    kapt libs.glideCompiler
+    implementation libs.lynx
 
-    implementation deps.executorch
-    implementation deps.multik
+    implementation libs.executorch.android.vulkan
+    implementation libs.multik.kotlin
 }

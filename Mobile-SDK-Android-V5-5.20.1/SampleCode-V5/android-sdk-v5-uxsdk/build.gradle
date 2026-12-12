@@ -1,6 +1,8 @@
-apply plugin: 'com.android.library'
-apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-kapt'
+plugins {
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.kotlin.kapt)
+}
 
 android {
     namespace "dji.v5.ux"
@@ -30,42 +32,55 @@ android {
 }
 
 dependencies {
-    implementation deps.annotation
-    implementation deps.appcompat
-    implementation deps.multidex
-    implementation deps.legacySupport
-    implementation deps.recyclerview
-    implementation deps.okio
-    implementation deps.wire
-    implementation deps.constraintLayout
-    implementation deps.lifecycleJava8
-    implementation deps.lifecycleRuntime
-    implementation deps.lifecycleProcess
-    implementation deps.media
-    implementation deps.kotlinLib
-    implementation deps.ktxCore
-    implementation deps.rx3Android
-    implementation deps.wpmzSdk
-    implementation deps.rx3Kt
-    implementation deps.lottie
-    implementation deps.cardview
-    implementation deps.mikepenzCommunityMaterial
-    implementation deps.mikepenzGoogleMaterial
-    implementation deps.mikepenzIconicsViews
-    implementation deps.mikepenzIconicsCore
-    implementation deps.mikepenzIonicons
-    implementation deps.material
+    implementation libs.androidx.annotation
+    implementation libs.androidx.appcompat
+    implementation libs.androidx.multidex
+    implementation libs.androidx.legacy.support.v4
+    implementation libs.androidx.recyclerview
+    implementation libs.okio
+    implementation libs.wire.runtime
+    implementation libs.androidx.constraintlayout
+    implementation libs.androidx.lifecycle.common.java8
+    implementation libs.androidx.lifecycle.runtime
+    implementation libs.androidx.lifecycle.process
+    implementation libs.androidx.media
+    implementation libs.kotlin.stdlib.jdk7
+    implementation libs.androidx.core.ktx
+    implementation libs.rxjava3.android
+    implementation libs.dji.wpmz.sdk
+    implementation libs.rxjava3.kotlin
+    implementation libs.lottie
+    implementation libs.androidx.cardview
+    implementation(libs.mikepenz.community.material) {
+        artifact { type = 'aar' }
+        transitive = false
+    }
+    implementation(libs.mikepenz.google.material) {
+        artifact { type = 'aar' }
+        transitive = false
+    }
+    implementation(libs.mikepenz.iconics.views) {
+        artifact { type = 'aar' }
+        transitive = false
+    }
+    implementation(libs.mikepenz.iconics.core) {
+        artifact { type = 'aar' }
+        transitive = false
+    }
+    implementation(libs.mikepenz.ionicons) {
+        artifact { type = 'aar' }
+        transitive = false
+    }
+    implementation libs.material
 
-    api deps.maplibreTurf
-    api deps.maplibreSdk
+    api libs.maplibre.turf
+    api libs.maplibre.sdk
 
+    api libs.play.services.places
+    api libs.play.services.maps
+    api libs.play.services.location
+    api libs.play.services.base
 
-    api deps.playservicesplaces
-    api deps.playservicesmaps
-    api deps.playserviceslocation
-    api deps.playservicesbase
-
-    compileOnly deps.aircraftProvided
-    implementation deps.aircraft
-
+    compileOnly libs.dji.sdk.aircraftProvided
+    implementation libs.dji.sdk.aircraft
 }
