@@ -44,7 +44,8 @@ mikepenzGoogleMaterial = "3.0.1.4.original-kotlin"
 mikepenzIconics = "5.6.0"
 mikepenzIonicons = "2.0.1.5"
 okio = "3.18.2"
-rxjava3 = "3.0.1"
+rxandroid = "3.0.2"
+rxkotlin = "3.0.1"
 wire = "7.2.2"
 xcrash = "3.1.0"
 
@@ -106,8 +107,8 @@ mikepenz-iconics-core = { group = "com.mikepenz", name = "iconics-core", version
 mikepenz-iconics-views = { group = "com.mikepenz", name = "iconics-views", version.ref = "mikepenzIconics" }
 mikepenz-ionicons = { group = "com.mikepenz", name = "ionicons-typeface", version.ref = "mikepenzIonicons" }
 okio = { group = "com.squareup.okio", name = "okio", version.ref = "okio" }
-rxjava3-android = { group = "io.reactivex.rxjava3", name = "rxandroid", version.ref = "rxjava3" }
-rxjava3-kotlin = { group = "io.reactivex.rxjava3", name = "rxkotlin", version.ref = "rxjava3" }
+rxjava3-android = { group = "io.reactivex.rxjava3", name = "rxandroid", version.ref = "rxandroid" }
+rxjava3-kotlin = { group = "io.reactivex.rxjava3", name = "rxkotlin", version.ref = "rxkotlin" }
 wire-runtime = { group = "com.squareup.wire", name = "wire-runtime", version.ref = "wire" }
 xcrash-android = { group = "com.iqiyi.xcrash", name = "xcrash-android-lib", version.ref = "xcrash" }
 
