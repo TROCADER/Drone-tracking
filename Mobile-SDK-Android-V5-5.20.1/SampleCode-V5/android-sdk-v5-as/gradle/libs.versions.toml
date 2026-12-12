@@ -1,6 +1,6 @@
 [versions]
-agp = "9.5.1"
-kotlin = "2.4.21"
+agp = "9.5.3"
+kotlin = "2.5.0"
 
 # DJI SDK
 djiSdk = "5.21.0"
@@ -49,7 +49,8 @@ mikepenzIonicons = "2.0.1.5"
 okio = "3.18.2"
 rxandroid = "3.0.2"
 rxkotlin = "3.0.1"
-wire = "7.2.2"
+# Version > 2.2.0 breaks the DJI SDK :(
+wire = "2.2.0"
 xcrash = "3.1.0"
 
 [libraries]
