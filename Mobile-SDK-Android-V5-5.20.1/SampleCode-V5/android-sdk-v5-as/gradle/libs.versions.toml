@@ -24,7 +24,10 @@ androidxRecyclerview = "1.4.0"
 
 # Google & Maps
 material = "1.14.0"
-playServices = "16.0.0"
+playServicesBase = "18.11.1"
+playServicesLocation = "21.4.0"
+playServicesMaps = "20.1.0"
+playServicesPlaces = "17.1.0"
 maplibreSdk = "13.8.0"
 maplibreTurf = "6.0.1"
 
@@ -82,10 +85,10 @@ androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview"
 
 # Google & Maps
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
-play-services-base = { group = "com.google.android.gms", name = "play-services-base", version.ref = "playServices" }
-play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServices" }
-play-services-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "playServices" }
-play-services-places = { group = "com.google.android.gms", name = "play-services-places", version.ref = "playServices" }
+play-services-base = { group = "com.google.android.gms", name = "play-services-base", version.ref = "playServicesBase" }
+play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
+play-services-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "playServicesMaps" }
+play-services-places = { group = "com.google.android.gms", name = "play-services-places", version.ref = "playServicesPlaces" }
 maplibre-sdk = { group = "org.maplibre.gl", name = "android-sdk", version.ref = "maplibreSdk" }
 maplibre-turf = { group = "org.maplibre.gl", name = "android-sdk-turf", version.ref = "maplibreTurf" }
 
