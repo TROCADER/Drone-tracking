@@ -52,24 +52,19 @@ dependencies {
     implementation libs.lottie
     implementation libs.androidx.cardview
     implementation(libs.mikepenz.community.material) {
-        artifact { type = 'aar' }
-        transitive = false
+        exclude group: 'androidx.core'
     }
     implementation(libs.mikepenz.google.material) {
-        artifact { type = 'aar' }
-        transitive = false
+        exclude group: 'androidx.core'
     }
     implementation(libs.mikepenz.iconics.views) {
-        artifact { type = 'aar' }
-        transitive = false
+        exclude group: 'androidx.core'
     }
     implementation(libs.mikepenz.iconics.core) {
-        artifact { type = 'aar' }
-        transitive = false
+        exclude group: 'androidx.core'
     }
     implementation(libs.mikepenz.ionicons) {
-        artifact { type = 'aar' }
-        transitive = false
+        exclude group: 'androidx.core'
     }
     implementation libs.material
 
