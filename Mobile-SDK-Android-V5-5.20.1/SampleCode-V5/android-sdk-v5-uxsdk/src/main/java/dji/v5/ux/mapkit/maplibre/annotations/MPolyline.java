@@ -4,9 +4,9 @@ import dji.v5.ux.mapkit.core.models.DJILatLng;
 import dji.v5.ux.mapkit.core.models.annotations.DJIPolyline;
 import dji.v5.ux.mapkit.core.models.annotations.DJIPolylineOptions;
 import dji.v5.ux.mapkit.maplibre.utils.MaplibreUtils;
-import com.mapbox.mapboxsdk.annotations.Polyline;
-import com.mapbox.mapboxsdk.geometry.LatLng;
-import com.mapbox.mapboxsdk.maps.MapboxMap;
+import org.maplibre.android.annotations.Polyline;
+import org.maplibre.android.geometry.LatLng;
+import org.maplibre.android.maps.MapLibreMap;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,9 +19,9 @@ public class MPolyline implements DJIPolyline {
 
     Polyline polyline;
     DJIPolylineOptions mDJIPolylineOptions;
-    MapboxMap mapboxMap;
+    MapLibreMap mapboxMap;
 
-    public MPolyline(Polyline polyline, DJIPolylineOptions options, MapboxMap mapboxMap) {
+    public MPolyline(Polyline polyline, DJIPolylineOptions options, MapLibreMap mapboxMap) {
         this.polyline = polyline;
         this.mDJIPolylineOptions = options;
         this.mapboxMap = mapboxMap;

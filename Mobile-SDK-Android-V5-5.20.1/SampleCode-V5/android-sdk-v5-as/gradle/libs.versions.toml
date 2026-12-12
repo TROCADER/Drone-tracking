@@ -25,8 +25,8 @@ androidxRecyclerview = "1.4.0"
 # Google & Maps
 material = "1.14.0"
 playServices = "16.0.0"
-maplibreSdk = "10.3.5"
-maplibreTurf = "5.9.1"
+maplibreSdk = "13.8.0"
+maplibreTurf = "6.0.1"
 
 # ML & Math
 executorch = "1.5.1"
