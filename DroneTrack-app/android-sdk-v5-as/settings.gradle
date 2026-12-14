@@ -1,0 +1,17 @@
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+}
+
+include ':uxsdk'// uxsdk模块
+project(':uxsdk').projectDir = new File(rootProject.projectDir, '../android-sdk-v5-uxsdk')
+
+include ':dronetrack'// Own app
+project(':dronetrack').projectDir = new File(rootProject.projectDir, '../android-sdk-v5-dronetrack')

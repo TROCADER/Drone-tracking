@@ -1,0 +1,122 @@
+[versions]
+agp = "9.5.3"
+kotlin = "2.5.0"
+
+# DJI SDK
+djiSdk = "5.21.0"
+wpmzSdk = "1.0.5.4"
+
+# AndroidX
+androidxAnnotation = "1.11.0"
+androidxAppcompat = "1.8.0"
+androidxArchCore = "2.2.0"
+androidxCardview = "1.0.0"
+androidxConstraintlayout = "2.2.2"
+androidxCoreKtx = "1.15.0" # Version >= 1.19 requires API 37
+androidxDynamicanimation = "1.1.0"
+androidxFragmentKtx = "1.9.1"
+androidxLegacySupportV4 = "1.0.0"
+androidxLifecycle = "2.11.1"
+androidxMedia = "1.8.0"
+androidxMultidex = "2.0.1"
+androidxNavigation = "2.10.2"
+androidxRecyclerview = "1.4.0"
+
+# Google & Maps
+material = "1.14.0"
+playServicesBase = "18.11.1"
+playServicesLocation = "21.4.0"
+playServicesMaps = "20.1.0"
+playServicesPlaces = "17.1.0"
+maplibreSdk = "13.8.0"
+maplibreTurf = "6.0.1"
+
+# ML & Math
+executorch = "1.5.1"
+multik = "0.3.1"
+
+# Third-party
+dom4j = "2.2.0"
+expandableHintText = "1.0.7"
+glide = "4.9.0" # Version >= 5 requires API 37
+leakcanary = "2.14"
+lottie = "6.7.1"
+lynx = "1.6"
+mikepenzCommunityMaterial = "5.1.0"
+mikepenzGoogleMaterial = "3.0.1.4.original-kotlin"
+mikepenzIconics = "5.6.0"
+mikepenzIonicons = "2.0.1.5"
+okio = "3.18.2"
+rxandroid = "3.0.2"
+rxkotlin = "3.0.1"
+wire = "2.2.0" # Version > 2.2.0 breaks the DJI SDK :(
+xcrash = "3.1.0"
+
+[libraries]
+# DJI SDK
+dji-sdk-aircraft = { group = "com.dji", name = "dji-sdk-v5-aircraft", version.ref = "djiSdk" }
+dji-sdk-aircraftProvided = { group = "com.dji", name = "dji-sdk-v5-aircraft-provided", version.ref = "djiSdk" }
+dji-wpmz-sdk = { group = "com.dji", name = "wpmzsdk", version.ref = "wpmzSdk" }
+
+# Kotlin
+kotlin-stdlib-jdk7 = { group = "org.jetbrains.kotlin", name = "kotlin-stdlib-jdk7", version.ref = "kotlin" }
+
+# AndroidX
+androidx-annotation = { group = "androidx.annotation", name = "annotation", version.ref = "androidxAnnotation" }
+androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "androidxAppcompat" }
+androidx-arch-core-common = { group = "androidx.arch.core", name = "core-common", version.ref = "androidxArchCore" }
+androidx-arch-core-runtime = { group = "androidx.arch.core", name = "core-runtime", version.ref = "androidxArchCore" }
+androidx-cardview = { group = "androidx.cardview", name = "cardview", version.ref = "androidxCardview" }
+androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "androidxConstraintlayout" }
+androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "androidxCoreKtx" }
+androidx-dynamicanimation = { group = "androidx.dynamicanimation", name = "dynamicanimation", version.ref = "androidxDynamicanimation" }
+androidx-fragment-ktx = { group = "androidx.fragment", name = "fragment-ktx", version.ref = "androidxFragmentKtx" }
+androidx-legacy-support-v4 = { group = "androidx.legacy", name = "legacy-support-v4", version.ref = "androidxLegacySupportV4" }
+androidx-lifecycle-common-java8 = { group = "androidx.lifecycle", name = "lifecycle-common-java8", version.ref = "androidxLifecycle" }
+androidx-lifecycle-livedata = { group = "androidx.lifecycle", name = "lifecycle-livedata", version.ref = "androidxLifecycle" }
+androidx-lifecycle-process = { group = "androidx.lifecycle", name = "lifecycle-process", version.ref = "androidxLifecycle" }
+androidx-lifecycle-runtime = { group = "androidx.lifecycle", name = "lifecycle-runtime", version.ref = "androidxLifecycle" }
+androidx-lifecycle-viewmodel = { group = "androidx.lifecycle", name = "lifecycle-viewmodel", version.ref = "androidxLifecycle" }
+androidx-media = { group = "androidx.media", name = "media", version.ref = "androidxMedia" }
+androidx-multidex = { group = "androidx.multidex", name = "multidex", version.ref = "androidxMultidex" }
+androidx-navigation-fragment-ktx = { group = "androidx.navigation", name = "navigation-fragment-ktx", version.ref = "androidxNavigation" }
+androidx-navigation-ui-ktx = { group = "androidx.navigation", name = "navigation-ui-ktx", version.ref = "androidxNavigation" }
+androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "androidxRecyclerview" }
+
+# Google & Maps
+material = { group = "com.google.android.material", name = "material", version.ref = "material" }
+play-services-base = { group = "com.google.android.gms", name = "play-services-base", version.ref = "playServicesBase" }
+play-services-location = { group = "com.google.android.gms", name = "play-services-location", version.ref = "playServicesLocation" }
+play-services-maps = { group = "com.google.android.gms", name = "play-services-maps", version.ref = "playServicesMaps" }
+play-services-places = { group = "com.google.android.gms", name = "play-services-places", version.ref = "playServicesPlaces" }
+maplibre-sdk = { group = "org.maplibre.gl", name = "android-sdk", version.ref = "maplibreSdk" }
+maplibre-turf = { group = "org.maplibre.gl", name = "android-sdk-turf", version.ref = "maplibreTurf" }
+
+# ML & Math
+executorch-android-vulkan = { group = "org.pytorch", name = "executorch-android-vulkan", version.ref = "executorch" }
+multik-kotlin = { group = "org.jetbrains.kotlinx", name = "multik-kotlin", version.ref = "multik" }
+
+# Third-party
+dom4j = { group = "org.dom4j", name = "dom4j", version.ref = "dom4j" }
+expandable-hint-text = { group = "com.github.thomhurst", name = "ExpandableHintText", version.ref = "expandableHintText" }
+glide = { group = "com.github.bumptech.glide", name = "glide", version.ref = "glide" }
+glideCompiler = { group = "com.github.bumptech.glide", name = "compiler", version.ref = "glide" }
+leakcanary-android = { group = "com.squareup.leakcanary", name = "leakcanary-android", version.ref = "leakcanary" }
+lottie = { group = "com.airbnb.android", name = "lottie", version.ref = "lottie" }
+lynx = { group = "com.github.pedrovgs", name = "lynx", version.ref = "lynx" }
+mikepenz-community-material = { group = "com.mikepenz", name = "community-material-typeface", version.ref = "mikepenzCommunityMaterial" }
+mikepenz-google-material = { group = "com.mikepenz", name = "google-material-typeface", version.ref = "mikepenzGoogleMaterial" }
+mikepenz-iconics-core = { group = "com.mikepenz", name = "iconics-core", version.ref = "mikepenzIconics" }
+mikepenz-iconics-views = { group = "com.mikepenz", name = "iconics-views", version.ref = "mikepenzIconics" }
+mikepenz-ionicons = { group = "com.mikepenz", name = "ionicons-typeface", version.ref = "mikepenzIonicons" }
+okio = { group = "com.squareup.okio", name = "okio", version.ref = "okio" }
+rxjava3-android = { group = "io.reactivex.rxjava3", name = "rxandroid", version.ref = "rxandroid" }
+rxjava3-kotlin = { group = "io.reactivex.rxjava3", name = "rxkotlin", version.ref = "rxkotlin" }
+wire-runtime = { group = "com.squareup.wire", name = "wire-runtime", version.ref = "wire" }
+xcrash-android = { group = "com.iqiyi.xcrash", name = "xcrash-android-lib", version.ref = "xcrash" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-kapt = { id = "org.jetbrains.kotlin.kapt", version.ref = "kotlin" }
