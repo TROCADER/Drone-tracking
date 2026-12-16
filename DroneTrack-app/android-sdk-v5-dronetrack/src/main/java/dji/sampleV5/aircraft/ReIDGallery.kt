@@ -101,6 +101,8 @@ class ReIDGallery {
             return null
         }
 
+        val pairedDetections = mutableSetOf<Int>()
+
         var targetFeature: Pair<TargetBox,FloatArray>? = null
         for ([detectionIndex, detection] in detections.withIndex()) {
             for ([galleryIndex, subject] in targetFeatureGallery.withIndex()) {
@@ -116,11 +118,20 @@ class ReIDGallery {
                     if (galleryIndex == trackingSubjectIndex) {
                         targetFeature = Pair(detection, subject!!.featureVec)
                     }
+                    pairedDetections.add(detectionIndex)
                 }
             }
         }
 
-        //TODO purge old people in the gallery, and maybe place unassigned people in it
+        val unpairedDetections = detections.filterIndexed { index, detection ->
+            index !in pairedDetections && detection.featureVector != null
+        }
+
+        //TODO: Figure out how to sort the gallery to add the most likely people last
+        for (detection in unpairedDetections){
+            addNewPersonToGallery(detection.featureVector!!,System.currentTimeMillis())
+        }
+
         return targetFeature
     }
 
