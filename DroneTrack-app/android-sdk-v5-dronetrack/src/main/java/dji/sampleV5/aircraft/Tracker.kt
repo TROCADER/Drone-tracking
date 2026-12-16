@@ -52,7 +52,7 @@ class Tracker {
                 val startTime = SystemClock.uptimeMillis()
 
                 val targetIndex = initialTarget.featureVector?.let {
-                    gallery.addNewPersonToGallery(it, Long.MAX_VALUE)
+                    gallery.addNewPersonToGallery(it, System.currentTimeMillis())
                 }
 
                 if (targetIndex != null) {

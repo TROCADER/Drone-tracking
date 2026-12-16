@@ -6,7 +6,7 @@ import org.ojalgo.optimisation.ExpressionsBasedModel
 import org.ojalgo.optimisation.Variable
 
 class ReIDGallery {
-    class Subject(val featureVec: TargetFeature, val age: Long) {
+    class Subject(val featureVec: TargetFeature, val detectionTime: Long) {
         fun assignDetection(
             detectionFeatureVec: TargetFeature,
             mixinFactor: Float,
@@ -135,27 +135,26 @@ class ReIDGallery {
         return targetFeature
     }
 
-    fun addNewPersonToGallery(targetFeature: TargetFeature, targetAge: Long): Int? {
+    fun addNewPersonToGallery(targetFeature: TargetFeature, detectionTime: Long): Int? {
         if (targetFeature.isEmpty()) return null
 
         Log.i(TAG, "Current gallery size: $gallerySize")
         if (gallerySize < MAX_GALLERY_SIZE) {
-            val subjectToInsert = Subject(featureVec = targetFeature, age = targetAge)
+            val subjectToInsert = Subject(featureVec = targetFeature, detectionTime = detectionTime)
             val insertionIndex = gallerySize
             targetFeatureGallery[insertionIndex] = subjectToInsert
             gallerySize++
             return insertionIndex
         }
 
-        // no more space we replace the oldest subject so gallery is non empty
-        // FIXME: if age changes check
+        // no more space  so gallery is non-empty. We replace the oldest subject (lowest timestamp)
         val oldestIndex = targetFeatureGallery
             .withIndex()
             .filter { it.value != null && it.index != trackingSubjectIndex}
-            .maxByOrNull { it.value!!.age }
+            .minByOrNull { it.value!!.detectionTime }
             ?.index!!
 
-        val subjectToInsert = Subject(featureVec = targetFeature, age = targetAge)
+        val subjectToInsert = Subject(featureVec = targetFeature, detectionTime = detectionTime)
         targetFeatureGallery[oldestIndex] = subjectToInsert
         Log.i(TAG, "Full, replaced oldest at index $oldestIndex")
 
