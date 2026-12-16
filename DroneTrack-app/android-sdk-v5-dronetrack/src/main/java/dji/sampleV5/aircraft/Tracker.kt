@@ -1,11 +1,12 @@
 package dji.sampleV5.aircraft
 
 import dji.sampleV5.aircraft.Detector.TargetBox
-import android.graphics.Bitmap
 import android.os.SystemClock
+import android.util.Log
 import org.jetbrains.kotlinx.multik.api.mk
 import org.jetbrains.kotlinx.multik.api.ndarray
 import kotlin.math.atan
+import kotlin.math.log2
 import kotlin.math.sqrt
 import kotlin.math.tan
 import kotlin.math.pow
@@ -16,7 +17,7 @@ class Tracker {
     private var kFilter: Kalman? = null
     private var missedFrames = 0
     private val maxMissedFrames = 15
-
+    private val TAG = "Tracker"
     private val aspectRatio: Double = 16.0 / 9.0
     private val diagFOV: Double = 82.1
     private val verticalFOV = 42.80
@@ -31,7 +32,7 @@ class Tracker {
     private var lastTimeMs = 0L
     var lastReidTimeMs = 0L
 
-    private val gallery = ReIDGallery()
+    private val gallery = ReIDGallery(0.05f)
 
     fun track(
         targets: List<TargetBox>,
@@ -49,7 +50,16 @@ class Tracker {
                 kFilter = Kalman(initialTarget.rect)
                 missedFrames = 0
                 val startTime = SystemClock.uptimeMillis()
-                gallery.addToGallery( initialTarget.featureVector, Long.MAX_VALUE)
+
+                val targetIndex = initialTarget.featureVector?.let {
+                    gallery.addNewPersonToGallery(it, Long.MAX_VALUE)
+                }
+
+                if (targetIndex != null) {
+                    gallery.setTrackingSubject(targetIndex)
+                } else {
+                    Log.e(TAG, "Initial person is missing target feature")
+                }
                 lastReidTimeMs = SystemClock.uptimeMillis() - startTime
                 return initialTarget
             }
@@ -71,11 +81,11 @@ class Tracker {
         kalmanFilter.predict(u)
 
         val startTime = SystemClock.uptimeMillis()
-        val selection = selectTargetBox(targets)
+        val selection = gallery.assignDetections(targets)
         lastReidTimeMs = SystemClock.uptimeMillis() - startTime
 
         if (selection != null) {
-            val (selectedBox, bestFeature) = selection;
+            val [selectedBox, bestFeature] = selection
             return applySelectionToTrack(kalmanFilter, selectedBox, bestFeature)
         } else {
             missedFrames++
@@ -104,10 +114,6 @@ class Tracker {
         )
         missedFrames = 0
 
-        //FIXME: Deeply sus
-        gallery.addToGallery(bestFeature, SystemClock.uptimeMillis())
-
-
         return TargetBox(
             kalmanFilter.currentEstimateRect(),
             selectedBox.label,
@@ -116,50 +122,6 @@ class Tracker {
         )
     }
 
-    private fun selectTargetBox(
-        targets: List<TargetBox>,
-    ): Pair<TargetBox, TargetFeature>? {
-        //TODO: We should probobly error here. This should
-        //      never be called with uninitalized Kalman filter
-        if (gallery.isEmpty()) {
-            return null;
-        }
-
-        var selectedBox: TargetBox? = null
-        var bestSim = -1.0f
-
-        var bestFeature: TargetFeature? = null
-
-        for (box in targets) {
-            val feature = box.featureVector ?: continue
-            for (targetFeature in gallery.targetFeatureGallery) {
-                if (targetFeature == null) continue
-
-                val sim = cosineSimilarity(targetFeature.featureVec, feature)
-                if (sim > bestSim) {
-                    bestSim = sim
-                    selectedBox = box
-                    bestFeature = feature
-                }
-            }
-        }
-
-        //TODO: Replace with linear assignment solution
-        if (bestSim > 0.0f) {
-            if (bestSim in 0.80f..0.95f && bestFeature != null) {
-                gallery.addToGallery(bestFeature, SystemClock.uptimeMillis())
-            }
-        } else if (selectedBox != null) {
-            val fallbackFeature = bestFeature;
-            gallery.addToGallery(fallbackFeature, SystemClock.uptimeMillis())
-        }
-
-        if (selectedBox != null){
-            return Pair(selectedBox, bestFeature!!)
-        } else {
-            return null
-        }
-    }
 
 
     fun reset() {
