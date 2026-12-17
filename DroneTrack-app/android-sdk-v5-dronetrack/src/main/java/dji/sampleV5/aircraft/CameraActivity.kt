@@ -283,10 +283,10 @@ class CameraActivity : AppCompatActivity() {
         trackOverlayView?.setColor(android.graphics.Color.GREEN)
 
         Thread {
-            detector.loadModel(applicationContext, "ssd")
+            detector.loadModel(applicationContext, Detector.ModelTypes.SSD)
         }.start()
         Thread {
-            detector.loadModel(applicationContext, "reid")
+            detector.loadModel(applicationContext, Detector.ModelTypes.REID)
         }.start()
 
         primaryFpvWidget = findViewById(R.id.widget_primary_fpv)
@@ -739,12 +739,12 @@ class CameraActivity : AppCompatActivity() {
             if (isChecked) {
                 if (!detector.isSsdModelLoaded()) {
                     Thread {
-                        detector.loadModel(applicationContext, "ssd")
+                        detector.loadModel(applicationContext, Detector.ModelTypes.SSD)
                     }.start()
                 }
                 if (!detector.isReidModelLoaded()) {
                     Thread {
-                        detector.loadModel(applicationContext, "reid")
+                        detector.loadModel(applicationContext, Detector.ModelTypes.REID)
                     }.start()
                 }
                 startFrameCapture()
