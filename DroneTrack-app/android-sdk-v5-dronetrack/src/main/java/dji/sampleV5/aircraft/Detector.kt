@@ -19,6 +19,10 @@ import android.os.SystemClock
 
 class Detector {
 
+    enum class ModelTypes {
+        SSD, REID
+    }
+
     private val TAG = "Detector"
     private val MODEL_SSD_NAME_VULKAN = "ssdlite320_mobilenet_v3_vulkan.pte"
     private val MODEL_SSD_NAME_XNNPACK = "ssdlite320_mobilenet_v3_xnnpack.pte"
@@ -54,7 +58,29 @@ class Detector {
         val label: String,
         val score: Float,
         val featureVector: FloatArray?,
-    )
+    ) {
+        override fun equals(other: Any?): Boolean {
+            if (this === other) return true
+            if (javaClass != other?.javaClass) return false
+
+            other as TargetBox
+
+            if (score != other.score) return false
+            if (rect != other.rect) return false
+            if (label != other.label) return false
+            if (!featureVector.contentEquals(other.featureVector)) return false
+
+            return true
+        }
+
+        override fun hashCode(): Int {
+            var result = score.hashCode()
+            result = 31 * result + rect.hashCode()
+            result = 31 * result + label.hashCode()
+            result = 31 * result + (featureVector?.contentHashCode() ?: 0)
+            return result
+        }
+    }
 
     @Throws(IOException::class)
     fun assetFilePath(context: Context, assetName: String): String {
@@ -70,9 +96,9 @@ class Detector {
     }
 
     @Synchronized
-    fun loadModel(context: Context, modelType: String): Boolean {
+    fun loadModel(context: Context, modelType: ModelTypes): Boolean {
         // No switch-case in Kotlin :(
-        if (modelType == "ssd") {
+        if (modelType == ModelTypes.SSD) {
             if (isSsdModelLoaded()) return true
             return try {
                 val modelPath = assetFilePath(context, MODEL_SSD_NAME_VULKAN)
@@ -87,7 +113,7 @@ class Detector {
                 ssdModule = null
                 false
             }
-        } else if (modelType == "reid") {
+        } else if (modelType == ModelTypes.REID) {
             if (isReidModelLoaded()) return true
             return try {
                 val modelPath = assetFilePath(context, MODEL_REID_NAME_VULKAN)

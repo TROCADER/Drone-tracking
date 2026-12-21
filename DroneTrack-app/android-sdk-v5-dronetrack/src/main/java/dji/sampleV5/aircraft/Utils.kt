@@ -7,14 +7,29 @@ import kotlin.math.min
 var trackingActive: Boolean = false
 var followActive: Boolean = false
 
+val aspectRatio: Double = 16.0 / 9.0
+val diagFOV: Double = 82.1
+val verticalFOV = 42.80
+val horizontalFOV = 69.73
+
 class PidController(
     private var kp: Double,
     private var ki: Double,
     private var kd: Double,
+    private var minOutput: Double,
     private var maxOutput: Double,
     private var maxIntegral: Double,
     private var refreshRate: Double
 ) {
+    constructor(
+        kp: Double,
+        ki: Double,
+        kd: Double,
+        maxOutput: Double,
+        maxIntegral: Double,
+        refreshRate: Double
+    ) : this(kp, ki, kd, -maxOutput, maxOutput, maxIntegral, refreshRate)
+
     private var prevError: Double = 0.0
     private var integral: Double = 0.0
     private var lastTimeMs: Long = 0
@@ -26,6 +41,12 @@ class PidController(
     }
 
     fun setMaxOutput(maxOutput: Double) {
+        this.minOutput = -maxOutput
+        this.maxOutput = maxOutput
+    }
+
+    fun setOutputLimits(minOutput: Double, maxOutput: Double) {
+        this.minOutput = minOutput
         this.maxOutput = maxOutput
     }
 
@@ -34,8 +55,9 @@ class PidController(
     }
 
     fun compute(error: Double, currentTimeMs: Long): Double {
+        val isFirstSample = lastTimeMs == 0L
         var dt: Double = 1.0 / refreshRate
-        if (lastTimeMs != 0L && currentTimeMs > lastTimeMs) {
+        if (!isFirstSample && currentTimeMs > lastTimeMs) {
             dt = (currentTimeMs - lastTimeMs) / 1000.0
         }
         lastTimeMs = currentTimeMs
@@ -46,12 +68,16 @@ class PidController(
         integral = max(-maxIntegral, min(maxIntegral, integral))
         val iTerm = ki * integral
 
-        val derivative = (error - prevError) / dt
+        val derivative = if (isFirstSample) {
+            0.0
+        } else {
+            (error - prevError) / dt
+        }
         prevError = error
         val dTerm = kd * derivative
 
         val output = pTerm + iTerm + dTerm
-        return max(-maxOutput, min(maxOutput, output))
+        return max(minOutput, min(maxOutput, output))
     }
 
     fun reset() {
