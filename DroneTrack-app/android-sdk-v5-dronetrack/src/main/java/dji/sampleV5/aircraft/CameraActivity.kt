@@ -729,7 +729,7 @@ class CameraActivity : AppCompatActivity() {
             "Kp",
             { translationController?.kpVertical ?: translationController?.DEFAULT_VERTICAL_KP },
             { translationController?.kpVertical = it },
-            1.0
+            0.1
         )
         setupPidTuneButton(
             btnTranslationPidVerticalKpDecrease,
@@ -737,7 +737,7 @@ class CameraActivity : AppCompatActivity() {
             "Kp",
             { translationController?.kpVertical ?: translationController?.DEFAULT_VERTICAL_KP },
             { translationController?.kpVertical = it },
-            -1.0
+            -0.1
         )
         setupPidTuneButton(
             btnTranslationPidVerticalKiIncrease,
@@ -761,7 +761,7 @@ class CameraActivity : AppCompatActivity() {
             "Kd",
             { translationController?.kdVertical ?: translationController?.DEFAULT_VERTICAL_KD },
             { translationController?.kdVertical = it },
-            1.0
+            0.1
         )
         setupPidTuneButton(
             btnTranslationPidVerticalKdDecrease,
@@ -769,7 +769,7 @@ class CameraActivity : AppCompatActivity() {
             "Kd",
             { translationController?.kdVertical ?: translationController?.DEFAULT_VERTICAL_KD },
             { translationController?.kdVertical = it },
-            -1.0
+            -0.1
         )
 
         setupGimbalButton(btnGimbalPitchUp, pitchSpeed = 15.0, yawSpeed = 0.0)
