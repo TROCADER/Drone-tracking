@@ -100,10 +100,16 @@ class GimbalController(val activity: CameraActivity) {
             pidControllerGimbalYaw.setGains(kpYaw, kiYaw, field)
         }
 
-    private var currentPitch: Double = 0.0
-    private var currentYaw: Double = 0.0
-    private var currentRoll: Double = 0.0
-    
+    @Volatile
+    var currentPitch: Double = 0.0
+        private set
+    @Volatile
+    var currentYaw: Double = 0.0
+        private set
+    @Volatile
+    var currentRoll: Double = 0.0
+        private set
+
     var lastCommandedGimbalPitchSpeed: Double = 0.0
         private set
     var lastCommandedGimbalYawSpeed: Double = 0.0
@@ -111,8 +117,29 @@ class GimbalController(val activity: CameraActivity) {
     var lastCommandedGimbalRollSpeed: Double = 0.0
         private set
 
-    private var isGimbalStateValid = true
+    @Volatile
+    private var isGimbalStateValid = false
     private var lastRunTimestampMs: Long = 0L
+
+    init {
+        startListeners()
+    }
+
+    private fun startListeners() {
+        val attitudeKey = KeyTools.createKey(GimbalKey.KeyGimbalAttitude, gimbal)
+        KeyManager.getInstance().listen(attitudeKey, this) { _, newValue ->
+            if (newValue != null) {
+                currentPitch = newValue.pitch ?: currentPitch
+                currentYaw = newValue.yaw ?: currentYaw
+                currentRoll = newValue.roll ?: currentRoll
+                isGimbalStateValid = true
+            }
+        }
+    }
+
+    fun cleanup() {
+        KeyManager.getInstance().cancelListen(this)
+    }
 
     fun reset() {
         pidControllerGimbalPitch.reset()
