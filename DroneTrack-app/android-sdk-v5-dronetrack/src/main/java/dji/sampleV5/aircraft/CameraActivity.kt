@@ -679,7 +679,7 @@ class CameraActivity : AppCompatActivity() {
             "Kp",
             { translationController?.kpYaw ?: translationController?.DEFAULT_YAW_KP },
             { translationController?.kpYaw = it },
-            5.0
+            0.5
         )
         setupPidTuneButton(
             btnTranslationPidYawKpDecrease,
@@ -687,7 +687,7 @@ class CameraActivity : AppCompatActivity() {
             "Kp",
             { translationController?.kpYaw ?: translationController?.DEFAULT_YAW_KP },
             { translationController?.kpYaw = it },
-            -5.0
+            -0.5
         )
         setupPidTuneButton(
             btnTranslationPidYawKiIncrease,
@@ -711,7 +711,7 @@ class CameraActivity : AppCompatActivity() {
             "Kd",
             { translationController?.kdYaw ?: translationController?.DEFAULT_YAW_KD },
             { translationController?.kdYaw = it },
-            1.0
+            0.1
         )
         setupPidTuneButton(
             btnTranslationPidYawKdDecrease,
@@ -719,7 +719,7 @@ class CameraActivity : AppCompatActivity() {
             "Kd",
             { translationController?.kdYaw ?: translationController?.DEFAULT_YAW_KD },
             { translationController?.kdYaw = it },
-            -1.0
+            -0.1
         )
 
         // Vertical

@@ -16,6 +16,7 @@ import dji.v5.manager.aircraft.virtualstick.VirtualStickManager
 import dji.v5.manager.aircraft.virtualstick.VirtualStickRange
 import kotlin.math.abs
 import kotlin.math.max
+import kotlin.math.sign
 import kotlin.math.sin
 
 class TranslationController(val activity: CameraActivity) {
@@ -37,12 +38,14 @@ class TranslationController(val activity: CameraActivity) {
     val maxAscentSpeed: Double = 5.0 // m/s
     val maxDescentSpeed: Double = 3.5 // m/s
     val maxHorizontalSpeed: Double = 16.0 // m/s
+    val maxYawSpeed: Double = VirtualStickRange.YAW_CONTROL_MAX_ANGULAR_VELOCITY.toDouble() // deg/s
 
     val minHeightOverGround: Double = 1.5 // m
     val maxHeightOverGround: Double = 8.0 // m
 
     private var maxIntegral: Double = 10.0
-    private var deadZone: Double = 0.05 // vertical % of screen dimensions
+    private var deadZone: Double = 0.05 // % of screen dimensions
+    private var yawDeadZoneDeg: Double = 5.0 // deg (gimbal handles small offsets smoothly)
 
     private val minSlantRangeRatio: Double = 0.2
     private val maxSlantRangeRatio: Double = 5.0
@@ -56,7 +59,7 @@ class TranslationController(val activity: CameraActivity) {
     val DEFAULT_ROLL_KI: Double = 0.0
     val DEFAULT_ROLL_KD: Double = 0.0
 
-    val DEFAULT_YAW_KP: Double = 10.0
+    val DEFAULT_YAW_KP: Double = 2.5
     val DEFAULT_YAW_KI: Double = 0.0
     val DEFAULT_YAW_KD: Double = 0.0
 
@@ -66,7 +69,7 @@ class TranslationController(val activity: CameraActivity) {
 
     private val pidControllerTranslationPitch = PidController(DEFAULT_PITCH_KP, DEFAULT_PITCH_KI, DEFAULT_PITCH_KD, maxHorizontalSpeed, maxIntegral, refreshRate)
     private val pidControllerTranslationRoll = PidController(DEFAULT_ROLL_KP, DEFAULT_ROLL_KI, DEFAULT_ROLL_KD, maxHorizontalSpeed, maxIntegral, refreshRate)
-    private val pidControllerTranslationYaw = PidController(DEFAULT_YAW_KP, DEFAULT_YAW_KI, DEFAULT_YAW_KD, maxHorizontalSpeed, maxIntegral, refreshRate)
+    private val pidControllerTranslationYaw = PidController(DEFAULT_YAW_KP, DEFAULT_YAW_KI, DEFAULT_YAW_KD, maxYawSpeed, maxIntegral, refreshRate)
     private val pidControllerVertical = PidController(
         DEFAULT_VERTICAL_KP,
         DEFAULT_VERTICAL_KI,
@@ -148,6 +151,8 @@ class TranslationController(val activity: CameraActivity) {
     @Volatile
     private var currentGimbalRollDeg: Double = 0.0
     @Volatile
+    private var currentGimbalYawRelativeDeg: Double = 0.0
+    @Volatile
     private var isGimbalAttitudeValid: Boolean = false
     @Volatile
     private var isGimbalPitchLimited: Boolean = false
@@ -181,6 +186,13 @@ class TranslationController(val activity: CameraActivity) {
                 currentGimbalYawDeg = newValue.yaw ?: currentGimbalYawDeg
                 currentGimbalRollDeg = newValue.roll ?: currentGimbalRollDeg
                 isGimbalAttitudeValid = true
+            }
+        }
+
+        val gimbalYawRelativeKey = KeyTools.createKey(GimbalKey.KeyYawRelativeToAircraftHeading, activity.gimbal)
+        keyManager.listen(gimbalYawRelativeKey, this) { _, newValue ->
+            if (newValue != null) {
+                currentGimbalYawRelativeDeg = newValue
             }
         }
 
@@ -237,18 +249,30 @@ class TranslationController(val activity: CameraActivity) {
         return currentGimbalPitchDeg - (targetCenterY - 0.5) * verticalFOV
     }
 
+    private fun computeEffectiveTargetYawDeg(box: TargetBox): Double {
+        val left = box.rect.left ?: 0.0
+        val right = box.rect.right ?: 0.0
+        val targetCenterX = (left + right) / 2.0
+        // targetCenterX > 0.5 means target is right of frame center (positive = clockwise yaw)
+        return currentGimbalYawRelativeDeg + (targetCenterX - 0.5) * horizontalFOV
+    }
+
     private fun sendTranslationSpeed(
         pitchSpeed: Double,
         yawSpeed: Double,
         rollSpeed: Double,
         verticalSpeed: Double = 0.0
     ) {
+        val clampedYawSpeed = yawSpeed.coerceIn(
+            VirtualStickRange.YAW_CONTROL_MIN_ANGULAR_VELOCITY.toDouble(),
+            VirtualStickRange.YAW_CONTROL_MAX_ANGULAR_VELOCITY.toDouble()
+        )
         val clampedVerticalSpeed = verticalSpeed.coerceIn(
             VirtualStickRange.VERTICAL_CONTROL_MIN_VELOCITY.toDouble(),
             VirtualStickRange.VERTICAL_CONTROL_MAX_VELOCITY.toDouble()
         )
         lastCommandedTranslationPitchSpeed = pitchSpeed
-        lastCommandedTranslationYawSpeed = yawSpeed
+        lastCommandedTranslationYawSpeed = clampedYawSpeed
         lastCommandedVerticalSpeed = clampedVerticalSpeed
 
         val param = VirtualStickFlightControlParam()
@@ -257,7 +281,7 @@ class TranslationController(val activity: CameraActivity) {
         // https://developer.dji.com/doc/mobile-sdk-tutorial/en/basic-introduction/basic-concepts/flight-control.html
         param.roll = pitchSpeed
         param.pitch = rollSpeed
-        param.yaw = yawSpeed
+        param.yaw = clampedYawSpeed
         param.verticalThrottle = clampedVerticalSpeed
         param.rollPitchControlMode = RollPitchControlMode.VELOCITY
         param.yawControlMode = YawControlMode.ANGULAR_VELOCITY
@@ -300,7 +324,7 @@ class TranslationController(val activity: CameraActivity) {
         val targetHeight = initialTargetHeight ?: return
 
         if (currentBox == null) {
-            pidControllerVertical.reset()
+            reset()
             sendTranslationSpeed(0.0, 0.0, 0.0, 0.0)
             return
         }
@@ -308,10 +332,30 @@ class TranslationController(val activity: CameraActivity) {
         val top = currentBox.rect.top ?: 0.0
         val bottom = currentBox.rect.bottom ?: 0.0
         val currentHeight = (bottom - top).toFloat()
-        val error = targetHeight - currentHeight
+        val heightError = targetHeight - currentHeight
 
         val currentTimeMs = System.currentTimeMillis()
-        val pitchSpeed = pidControllerTranslationPitch.compute(error.toDouble(), currentTimeMs)
+        val pitchSpeed = pidControllerTranslationPitch.compute(heightError.toDouble(), currentTimeMs)
+
+        val targetCenterX = ((currentBox.rect.left ?: 0.0) + (currentBox.rect.right ?: 0.0)) / 2.0
+        val boxYawDeg = (targetCenterX - 0.5) * horizontalFOV
+        val effectiveYawDeg = computeEffectiveTargetYawDeg(currentBox)
+        var yawSpeed = 0.0
+        if (abs(effectiveYawDeg) < yawDeadZoneDeg) {
+            pidControllerTranslationYaw.reset()
+        } else {
+            val yawErrorDeg = effectiveYawDeg - sign(effectiveYawDeg) * yawDeadZoneDeg
+            yawSpeed = pidControllerTranslationYaw.compute(yawErrorDeg, currentTimeMs)
+        }
+        Log.d(
+            TAG,
+            "Yaw: gimbalRelYaw=%.2f boxYaw=%.2f effYaw=%.2f cmd=%.2f".format(
+                currentGimbalYawRelativeDeg,
+                boxYawDeg,
+                effectiveYawDeg,
+                yawSpeed
+            )
+        )
 
         var verticalSpeed = 0.0
         if (isGimbalPitchLimited) {
@@ -361,7 +405,7 @@ class TranslationController(val activity: CameraActivity) {
             }
         }
 
-        // TODO: Add yaw and roll
-        sendTranslationSpeed(pitchSpeed, 0.0, 0.0, verticalSpeed)
+        // TODO: Add roll
+        sendTranslationSpeed(pitchSpeed, yawSpeed, 0.0, verticalSpeed)
     }
 }

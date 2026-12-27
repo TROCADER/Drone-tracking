@@ -107,6 +107,9 @@ class GimbalController(val activity: CameraActivity) {
     var currentYaw: Double = 0.0
         private set
     @Volatile
+    var currentYawRelative: Double = 0.0
+        private set
+    @Volatile
     var currentRoll: Double = 0.0
         private set
 
@@ -119,6 +122,10 @@ class GimbalController(val activity: CameraActivity) {
 
     @Volatile
     private var isGimbalStateValid = false
+    @Volatile
+    private var isRelativeYawValid = false
+    @Volatile
+    private var isGimbalYawLimited = false
     private var lastRunTimestampMs: Long = 0L
 
     init {
@@ -126,13 +133,30 @@ class GimbalController(val activity: CameraActivity) {
     }
 
     private fun startListeners() {
+        val keyManager = KeyManager.getInstance()
+
         val attitudeKey = KeyTools.createKey(GimbalKey.KeyGimbalAttitude, gimbal)
-        KeyManager.getInstance().listen(attitudeKey, this) { _, newValue ->
+        keyManager.listen(attitudeKey, this) { _, newValue ->
             if (newValue != null) {
                 currentPitch = newValue.pitch ?: currentPitch
                 currentYaw = newValue.yaw ?: currentYaw
                 currentRoll = newValue.roll ?: currentRoll
                 isGimbalStateValid = true
+            }
+        }
+
+        val yawRelativeKey = KeyTools.createKey(GimbalKey.KeyYawRelativeToAircraftHeading, gimbal)
+        keyManager.listen(yawRelativeKey, this) { _, newValue ->
+            if (newValue != null) {
+                currentYawRelative = newValue
+                isRelativeYawValid = true
+            }
+        }
+
+        val limitKey = KeyTools.createKey(GimbalKey.KeyLimitationState, gimbal)
+        keyManager.listen(limitKey, this) { _, newValue ->
+            if (newValue != null) {
+                isGimbalYawLimited = newValue.yaw ?: false
             }
         }
     }
@@ -217,15 +241,17 @@ class GimbalController(val activity: CameraActivity) {
                 pidControllerGimbalPitch.reset()
                 Log.w(TAG, "Pitch upper physical limit reached ($currentPitch deg)")
             }
+        }
 
-            if (currentYaw <= maxDegYawLeft && yawSpeed < 0.0) {
+        if (isRelativeYawValid) {
+            if ((currentYawRelative <= maxDegYawLeft || (isGimbalYawLimited && currentYawRelative < 0.0)) && yawSpeed < 0.0) {
                 yawSpeed = 0.0
                 pidControllerGimbalYaw.reset()
-                Log.w(TAG, "Yaw left physical limit reached ($currentYaw deg)")
-            } else if (currentYaw >= maxDegYawRight && yawSpeed > 0.0) {
+                Log.w(TAG, "Yaw left physical limit reached (rel=$currentYawRelative deg)")
+            } else if ((currentYawRelative >= maxDegYawRight || (isGimbalYawLimited && currentYawRelative > 0.0)) && yawSpeed > 0.0) {
                 yawSpeed = 0.0
                 pidControllerGimbalYaw.reset()
-                Log.w(TAG, "Yaw right physical limit reached ($currentYaw deg)")
+                Log.w(TAG, "Yaw right physical limit reached (rel=$currentYawRelative deg)")
             }
         }
 
