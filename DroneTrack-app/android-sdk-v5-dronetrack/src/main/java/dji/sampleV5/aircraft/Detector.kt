@@ -138,14 +138,16 @@ class Detector {
     class DetectionResult {
         val targets: List<TargetBox>
         val inferenceSsdTimeMs: Long
+        val inferenceReidTimeMs: Long
         val success: Boolean
         val errorMessage: String?
 
         constructor(
-            targets: List<TargetBox>?, inferenceSsdTimeMs: Long
+            targets: List<TargetBox>?, inferenceSsdTimeMs: Long, inferenceReidTimeMs: Long
         ) {
             this.targets = targets ?: emptyList()
             this.inferenceSsdTimeMs = inferenceSsdTimeMs
+            this.inferenceReidTimeMs = inferenceReidTimeMs
             this.success = true
             this.errorMessage = null
         }
@@ -153,6 +155,7 @@ class Detector {
         constructor(errorMessage: String?) {
             this.targets = emptyList()
             this.inferenceSsdTimeMs = 0
+            this.inferenceReidTimeMs = 0
             this.success = false
             this.errorMessage = errorMessage
         }
@@ -182,13 +185,17 @@ class Detector {
             val elapsedSsdTime = SystemClock.uptimeMillis() - startTime
 
             val rawTargetBoxes = filterDetections(ssdOutputs)
-            val targetBoxes = attachFeatureVectors(bitmap,rawTargetBoxes)
+
+            val reidStartTime = SystemClock.uptimeMillis()
+            val targetBoxes = attachFeatureVectors(bitmap, rawTargetBoxes)
+            val elapsedReidTime = SystemClock.uptimeMillis() - reidStartTime
 
 //            Should be 1 as long as cap is enabled
             Log.d(
-                TAG, "Detection completed in $elapsedSsdTime ms, targets found: ${targetBoxes.size}"
+                TAG,
+                "Detection completed in $elapsedSsdTime ms (ReID: $elapsedReidTime ms), targets found: ${targetBoxes.size}"
             )
-            return DetectionResult(targetBoxes, elapsedSsdTime)
+            return DetectionResult(targetBoxes, elapsedSsdTime, elapsedReidTime)
         } catch (t: Throwable) {
             Log.e(TAG, "Error during detection: ${t.message}", t)
             return DetectionResult("Inference error: ${t.message}")

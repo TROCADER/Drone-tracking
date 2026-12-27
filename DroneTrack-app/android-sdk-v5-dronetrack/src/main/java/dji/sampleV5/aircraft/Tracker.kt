@@ -25,7 +25,6 @@ class Tracker {
     private val horizFOV: Double =
         2 * atan(aspectRatio * (diagFOV / 2.0) / sqrt(1.0 + aspectRatio.pow(2.0)))
     private var lastTimeMs = 0L
-    var lastReidTimeMs = 0L
 
     private val gallery = ReIDGallery()
 
@@ -44,9 +43,7 @@ class Tracker {
                 val initialTarget = targets.maxByOrNull { it.score } ?: targets.first()
                 kFilter = Kalman(initialTarget.rect)
                 missedFrames = 0
-                val startTime = SystemClock.uptimeMillis()
-                gallery.addToGallery( initialTarget.featureVector, Long.MAX_VALUE)
-                lastReidTimeMs = SystemClock.uptimeMillis() - startTime
+                gallery.addToGallery(initialTarget.featureVector, Long.MAX_VALUE)
                 return initialTarget
             }
             return null
@@ -66,9 +63,7 @@ class Tracker {
         kalmanFilter.updateTimeStep(actualDt)
         kalmanFilter.predict(u)
 
-        val startTime = SystemClock.uptimeMillis()
         val selection = selectTargetBox(targets)
-        lastReidTimeMs = SystemClock.uptimeMillis() - startTime
 
         if (selection != null) {
             val (selectedBox, bestFeature) = selection;

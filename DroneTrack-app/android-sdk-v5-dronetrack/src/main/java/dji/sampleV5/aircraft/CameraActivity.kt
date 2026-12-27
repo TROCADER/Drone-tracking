@@ -922,7 +922,7 @@ class CameraActivity : AppCompatActivity() {
 
             mainHandler.post {
                 ssdDetTime = result.inferenceSsdTimeMs
-                reidDetTime = tracker.lastReidTimeMs
+                reidDetTime = result.inferenceReidTimeMs
 
                 tvSsdDetTime?.text = "SSD Detection running: " + ssdDetTime + "ms"
                 tvReidDetTime?.text = "ReID Detection running: " + reidDetTime + "ms"
