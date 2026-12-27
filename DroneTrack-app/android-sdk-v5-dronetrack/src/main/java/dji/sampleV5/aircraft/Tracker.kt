@@ -21,11 +21,6 @@ class Tracker {
 
     var motionCompActive: Boolean = false
 
-    // https://www.litchiutilities.com/docs/fov.php
-    private val vertFOV: Double =
-        2 * atan(tan(diagFOV / 2.0) / sqrt(1.0 + aspectRatio.pow(2.0)))
-    private val horizFOV: Double =
-        2 * atan(aspectRatio * (diagFOV / 2.0) / sqrt(1.0 + aspectRatio.pow(2.0)))
     private var lastTimeMs = 0L
     var lastReidTimeMs = 0L
 
