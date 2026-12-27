@@ -385,7 +385,7 @@ class CameraActivity : AppCompatActivity() {
             "Kp",
             { gimbalController?.kpPitch ?: gimbalController?.DEFAULT_PITCH_KP },
             { gimbalController?.kpPitch = it },
-            5.0
+            gimbalController?.PITCH_KP_INTERVAL!!
         )
         setupPidTuneButton(
             btnGimbalPidPitchKpDecrease,
@@ -393,7 +393,7 @@ class CameraActivity : AppCompatActivity() {
             "Kp",
             { gimbalController?.kpPitch ?: gimbalController?.DEFAULT_PITCH_KP },
             { gimbalController?.kpPitch = it },
-            -5.0
+            -gimbalController?.PITCH_KP_INTERVAL!!
         )
         setupPidTuneButton(
             btnGimbalPidPitchKiIncrease,
@@ -401,7 +401,7 @@ class CameraActivity : AppCompatActivity() {
             "Ki",
             { gimbalController?.kiPitch ?: gimbalController?.DEFAULT_PITCH_KI },
             { gimbalController?.kiPitch = it },
-            0.1
+            gimbalController?.PITCH_KI_INTERVAL!!
         )
         setupPidTuneButton(
             btnGimbalPidPitchKiDecrease,
@@ -409,7 +409,7 @@ class CameraActivity : AppCompatActivity() {
             "Ki",
             { gimbalController?.kiPitch ?: gimbalController?.DEFAULT_PITCH_KI },
             { gimbalController?.kiPitch = it },
-            -0.1
+            -gimbalController?.PITCH_KI_INTERVAL!!
         )
         setupPidTuneButton(
             btnGimbalPidPitchKdIncrease,
@@ -417,7 +417,7 @@ class CameraActivity : AppCompatActivity() {
             "Kd",
             { gimbalController?.kdPitch ?: gimbalController?.DEFAULT_PITCH_KI },
             { gimbalController?.kdPitch = it },
-            1.0
+            gimbalController?.PITCH_KD_INTERVAL!!
         )
         setupPidTuneButton(
             btnGimbalPidPitchKdDecrease,
@@ -425,7 +425,7 @@ class CameraActivity : AppCompatActivity() {
             "Kd",
             { gimbalController?.kdPitch ?: gimbalController?.DEFAULT_PITCH_KI },
             { gimbalController?.kdPitch = it },
-            -1.0
+            -gimbalController?.PITCH_KD_INTERVAL!!
         )
 
         // Roll
@@ -435,7 +435,7 @@ class CameraActivity : AppCompatActivity() {
             "Kp",
             { gimbalController?.kpRoll ?: gimbalController?.DEFAULT_ROLL_KP },
             { gimbalController?.kpRoll = it },
-            5.0
+            gimbalController?.ROLL_KP_INTERVAL!!
         )
         setupPidTuneButton(
             btnGimbalPidRollKpDecrease,
@@ -443,7 +443,7 @@ class CameraActivity : AppCompatActivity() {
             "Kp",
             { gimbalController?.kpRoll ?: gimbalController?.DEFAULT_ROLL_KP },
             { gimbalController?.kpRoll = it },
-            -5.0
+            -gimbalController?.ROLL_KP_INTERVAL!!
         )
         setupPidTuneButton(
             btnGimbalPidRollKiIncrease,
@@ -451,7 +451,7 @@ class CameraActivity : AppCompatActivity() {
             "Ki",
             { gimbalController?.kiRoll ?: gimbalController?.DEFAULT_ROLL_KI },
             { gimbalController?.kiRoll = it },
-            0.1
+            gimbalController?.ROLL_KI_INTERVAL!!
         )
         setupPidTuneButton(
             btnGimbalPidRollKiDecrease,
@@ -459,7 +459,7 @@ class CameraActivity : AppCompatActivity() {
             "Ki",
             { gimbalController?.kiRoll ?: gimbalController?.DEFAULT_ROLL_KI },
             { gimbalController?.kiRoll = it },
-            -0.1
+            -gimbalController?.ROLL_KI_INTERVAL!!
         )
         setupPidTuneButton(
             btnGimbalPidRollKdIncrease,
@@ -467,7 +467,7 @@ class CameraActivity : AppCompatActivity() {
             "Kd",
             { gimbalController?.kdRoll ?: gimbalController?.DEFAULT_ROLL_KD },
             { gimbalController?.kdRoll = it },
-            1.0
+            gimbalController?.ROLL_KD_INTERVAL!!
         )
         setupPidTuneButton(
             btnGimbalPidRollKdDecrease,
@@ -475,7 +475,7 @@ class CameraActivity : AppCompatActivity() {
             "Kd",
             { gimbalController?.kdRoll ?: gimbalController?.DEFAULT_ROLL_KD },
             { gimbalController?.kdRoll = it },
-            -1.0
+            -gimbalController?.ROLL_KD_INTERVAL!!
         )
 
         // Yaw
@@ -485,7 +485,7 @@ class CameraActivity : AppCompatActivity() {
             "Kp",
             { gimbalController?.kpYaw ?: gimbalController?.DEFAULT_YAW_KP },
             { gimbalController?.kpYaw = it },
-            5.0
+            gimbalController?.YAW_KP_INTERVAL!!
         )
         setupPidTuneButton(
             btnGimbalPidYawKpDecrease,
@@ -493,7 +493,7 @@ class CameraActivity : AppCompatActivity() {
             "Kp",
             { gimbalController?.kpYaw ?: gimbalController?.DEFAULT_YAW_KP },
             { gimbalController?.kpYaw = it },
-            -5.0
+            -gimbalController?.YAW_KP_INTERVAL!!
         )
         setupPidTuneButton(
             btnGimbalPidYawKiIncrease,
@@ -501,7 +501,7 @@ class CameraActivity : AppCompatActivity() {
             "Ki",
             { gimbalController?.kiYaw ?: gimbalController?.DEFAULT_YAW_KI },
             { gimbalController?.kiYaw = it },
-            0.1
+            gimbalController?.YAW_KI_INTERVAL!!
         )
         setupPidTuneButton(
             btnGimbalPidYawKiDecrease,
@@ -509,7 +509,7 @@ class CameraActivity : AppCompatActivity() {
             "Ki",
             { gimbalController?.kiYaw ?: gimbalController?.DEFAULT_YAW_KI },
             { gimbalController?.kiYaw = it },
-            -0.1
+            -gimbalController?.YAW_KI_INTERVAL!!
         )
         setupPidTuneButton(
             btnGimbalPidYawKdIncrease,
@@ -517,7 +517,7 @@ class CameraActivity : AppCompatActivity() {
             "Kd",
             { gimbalController?.kdYaw ?: gimbalController?.DEFAULT_YAW_KD },
             { gimbalController?.kdYaw = it },
-            1.0
+            gimbalController?.YAW_KD_INTERVAL!!
         )
         setupPidTuneButton(
             btnGimbalPidYawKdDecrease,
@@ -525,7 +525,7 @@ class CameraActivity : AppCompatActivity() {
             "Kd",
             { gimbalController?.kdYaw ?: gimbalController?.DEFAULT_YAW_KD },
             { gimbalController?.kdYaw = it },
-            -1.0
+            -gimbalController?.YAW_KD_INTERVAL!!
         )
 
         btnTranslationPidPitchKpIncrease = findViewById(R.id.translation_pid_pitch_kp_incr)
@@ -579,7 +579,7 @@ class CameraActivity : AppCompatActivity() {
             "Kp",
             { translationController?.kpPitch ?: translationController?.DEFAULT_PITCH_KP },
             { translationController?.kpPitch = it },
-            5.0
+            translationController?.PITCH_KP_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidPitchKpDecrease,
@@ -587,7 +587,7 @@ class CameraActivity : AppCompatActivity() {
             "Kp",
             { translationController?.kpPitch ?: translationController?.DEFAULT_PITCH_KP },
             { translationController?.kpPitch = it },
-            -5.0
+            -translationController?.PITCH_KP_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidPitchKiIncrease,
@@ -595,7 +595,7 @@ class CameraActivity : AppCompatActivity() {
             "Ki",
             { translationController?.kiPitch ?: translationController?.DEFAULT_PITCH_KI },
             { translationController?.kiPitch = it },
-            0.1
+            translationController?.PITCH_KI_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidPitchKiDecrease,
@@ -603,7 +603,7 @@ class CameraActivity : AppCompatActivity() {
             "Ki",
             { translationController?.kiPitch ?: translationController?.DEFAULT_PITCH_KI },
             { translationController?.kiPitch = it },
-            -0.1
+            -translationController?.PITCH_KI_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidPitchKdIncrease,
@@ -611,7 +611,7 @@ class CameraActivity : AppCompatActivity() {
             "Kd",
             { translationController?.kdPitch ?: translationController?.DEFAULT_PITCH_KD },
             { translationController?.kdPitch = it },
-            1.0
+            translationController?.PITCH_KD_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidPitchKdDecrease,
@@ -619,7 +619,7 @@ class CameraActivity : AppCompatActivity() {
             "Kd",
             { translationController?.kdPitch ?: translationController?.DEFAULT_PITCH_KD },
             { translationController?.kdPitch = it },
-            -1.0
+            -translationController?.PITCH_KD_INTERVAL!!
         )
 
         // Roll
@@ -629,7 +629,7 @@ class CameraActivity : AppCompatActivity() {
             "Kp",
             { translationController?.kpRoll ?: translationController?.DEFAULT_ROLL_KP },
             { translationController?.kpRoll = it },
-            5.0
+            translationController?.ROLL_KP_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidRollKpDecrease,
@@ -637,7 +637,7 @@ class CameraActivity : AppCompatActivity() {
             "Kp",
             { translationController?.kpRoll ?: translationController?.DEFAULT_ROLL_KP },
             { translationController?.kpRoll = it },
-            -5.0
+            -translationController?.ROLL_KP_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidRollKiIncrease,
@@ -645,7 +645,7 @@ class CameraActivity : AppCompatActivity() {
             "Ki",
             { translationController?.kiRoll ?: translationController?.DEFAULT_ROLL_KI },
             { translationController?.kiRoll = it },
-            0.1
+            translationController?.ROLL_KI_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidRollKiDecrease,
@@ -653,7 +653,7 @@ class CameraActivity : AppCompatActivity() {
             "Ki",
             { translationController?.kiRoll ?: translationController?.DEFAULT_ROLL_KI },
             { translationController?.kiRoll = it },
-            -0.1
+            -translationController?.ROLL_KI_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidRollKdIncrease,
@@ -661,7 +661,7 @@ class CameraActivity : AppCompatActivity() {
             "Kd",
             { translationController?.kdRoll ?: translationController?.DEFAULT_ROLL_KD },
             { translationController?.kdRoll = it },
-            1.0
+            translationController?.ROLL_KD_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidRollKdDecrease,
@@ -669,7 +669,7 @@ class CameraActivity : AppCompatActivity() {
             "Kd",
             { translationController?.kdRoll ?: translationController?.DEFAULT_ROLL_KD },
             { translationController?.kdRoll = it },
-            -1.0
+            -translationController?.ROLL_KD_INTERVAL!!
         )
 
         // Yaw
@@ -679,7 +679,7 @@ class CameraActivity : AppCompatActivity() {
             "Kp",
             { translationController?.kpYaw ?: translationController?.DEFAULT_YAW_KP },
             { translationController?.kpYaw = it },
-            0.5
+            translationController?.YAW_KP_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidYawKpDecrease,
@@ -687,7 +687,7 @@ class CameraActivity : AppCompatActivity() {
             "Kp",
             { translationController?.kpYaw ?: translationController?.DEFAULT_YAW_KP },
             { translationController?.kpYaw = it },
-            -0.5
+            -translationController?.YAW_KP_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidYawKiIncrease,
@@ -695,7 +695,7 @@ class CameraActivity : AppCompatActivity() {
             "Ki",
             { translationController?.kiYaw ?: translationController?.DEFAULT_YAW_KI },
             { translationController?.kiYaw = it },
-            0.1
+            translationController?.YAW_KI_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidYawKiDecrease,
@@ -703,7 +703,7 @@ class CameraActivity : AppCompatActivity() {
             "Ki",
             { translationController?.kiYaw ?: translationController?.DEFAULT_YAW_KI },
             { translationController?.kiYaw = it },
-            -0.1
+            -translationController?.YAW_KI_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidYawKdIncrease,
@@ -711,7 +711,7 @@ class CameraActivity : AppCompatActivity() {
             "Kd",
             { translationController?.kdYaw ?: translationController?.DEFAULT_YAW_KD },
             { translationController?.kdYaw = it },
-            0.1
+            translationController?.YAW_KD_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidYawKdDecrease,
@@ -719,7 +719,7 @@ class CameraActivity : AppCompatActivity() {
             "Kd",
             { translationController?.kdYaw ?: translationController?.DEFAULT_YAW_KD },
             { translationController?.kdYaw = it },
-            -0.1
+            -translationController?.YAW_KD_INTERVAL!!
         )
 
         // Vertical
@@ -729,7 +729,7 @@ class CameraActivity : AppCompatActivity() {
             "Kp",
             { translationController?.kpVertical ?: translationController?.DEFAULT_VERTICAL_KP },
             { translationController?.kpVertical = it },
-            0.1
+            translationController?.VERTICAL_KP_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidVerticalKpDecrease,
@@ -737,7 +737,7 @@ class CameraActivity : AppCompatActivity() {
             "Kp",
             { translationController?.kpVertical ?: translationController?.DEFAULT_VERTICAL_KP },
             { translationController?.kpVertical = it },
-            -0.1
+            -translationController?.VERTICAL_KP_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidVerticalKiIncrease,
@@ -745,7 +745,7 @@ class CameraActivity : AppCompatActivity() {
             "Ki",
             { translationController?.kiVertical ?: translationController?.DEFAULT_VERTICAL_KI },
             { translationController?.kiVertical = it },
-            0.1
+            translationController?.VERTICAL_KI_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidVerticalKiDecrease,
@@ -753,7 +753,7 @@ class CameraActivity : AppCompatActivity() {
             "Ki",
             { translationController?.kiVertical ?: translationController?.DEFAULT_VERTICAL_KI },
             { translationController?.kiVertical = it },
-            -0.1
+            -translationController?.VERTICAL_KI_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidVerticalKdIncrease,
@@ -761,7 +761,7 @@ class CameraActivity : AppCompatActivity() {
             "Kd",
             { translationController?.kdVertical ?: translationController?.DEFAULT_VERTICAL_KD },
             { translationController?.kdVertical = it },
-            0.1
+            translationController?.VERTICAL_KD_INTERVAL!!
         )
         setupPidTuneButton(
             btnTranslationPidVerticalKdDecrease,
@@ -769,7 +769,7 @@ class CameraActivity : AppCompatActivity() {
             "Kd",
             { translationController?.kdVertical ?: translationController?.DEFAULT_VERTICAL_KD },
             { translationController?.kdVertical = it },
-            -0.1
+            -translationController?.VERTICAL_KD_INTERVAL!!
         )
 
         setupGimbalButton(btnGimbalPitchUp, pitchSpeed = 15.0, yawSpeed = 0.0)

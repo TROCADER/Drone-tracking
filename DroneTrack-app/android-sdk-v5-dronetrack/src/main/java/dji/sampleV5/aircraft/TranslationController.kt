@@ -20,6 +20,22 @@ import kotlin.math.sign
 import kotlin.math.sin
 
 class TranslationController(val activity: CameraActivity) {
+    val PITCH_KP_INTERVAL = 0.5
+    val PITCH_KI_INTERVAL = 0.1
+    val PITCH_KD_INTERVAL = 0.1
+
+    val ROLL_KP_INTERVAL = 0.5
+    val ROLL_KI_INTERVAL = 0.1
+    val ROLL_KD_INTERVAL = 0.1
+
+    val YAW_KP_INTERVAL = 0.5
+    val YAW_KI_INTERVAL = 0.1
+    val YAW_KD_INTERVAL = 0.1
+
+    val VERTICAL_KP_INTERVAL = 0.1
+    val VERTICAL_KI_INTERVAL = 0.01
+    val VERTICAL_KD_INTERVAL = 0.01
+
     private val TAG = "TranslationController"
 
     val refreshRate: Double = 25.0 // # Hz

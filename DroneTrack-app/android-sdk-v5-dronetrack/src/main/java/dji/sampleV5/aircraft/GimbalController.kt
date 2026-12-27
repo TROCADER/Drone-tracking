@@ -16,6 +16,17 @@ import kotlin.math.abs
 import kotlin.math.max
 
 class GimbalController(val activity: CameraActivity) {
+    val PITCH_KP_INTERVAL = 5.0
+    val PITCH_KI_INTERVAL = 1.0
+    val PITCH_KD_INTERVAL = 1.0
+
+    val ROLL_KP_INTERVAL = 5.0
+    val ROLL_KI_INTERVAL = 1.0
+    val ROLL_KD_INTERVAL = 1.0
+
+    val YAW_KP_INTERVAL = 5.0
+    val YAW_KI_INTERVAL = 1.0
+    val YAW_KD_INTERVAL = 1.0
     private val TAG = "GimbalTrackingController"
 
     val gimbal: ComponentIndexType
