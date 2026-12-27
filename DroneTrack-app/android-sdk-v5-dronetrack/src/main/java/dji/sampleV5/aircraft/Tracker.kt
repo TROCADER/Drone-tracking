@@ -18,10 +18,7 @@ class Tracker {
     private var missedFrames = 0
     private val maxMissedFrames = 15
     private val TAG = "Tracker"
-    private val aspectRatio: Double = 16.0 / 9.0
-    private val diagFOV: Double = 82.1
-    private val verticalFOV = 42.80
-    private val horizontalFOV = 69.73
+
     var motionCompActive: Boolean = false
 
     // https://www.litchiutilities.com/docs/fov.php
