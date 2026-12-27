@@ -40,8 +40,8 @@ class PidController(
         this.kd = kd
     }
 
-    fun setMaxOutput(maxOutput: Double) {
-        this.minOutput = -maxOutput
+    fun setMaxOutput(minOutout: Double, maxOutput: Double) {
+        this.minOutput = minOutput
         this.maxOutput = maxOutput
     }
 
