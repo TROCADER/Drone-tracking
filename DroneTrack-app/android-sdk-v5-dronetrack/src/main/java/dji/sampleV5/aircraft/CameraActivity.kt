@@ -908,12 +908,15 @@ class CameraActivity : AppCompatActivity() {
 
             val result = detector.detect(bitmap)
 
+            val gc = gimbalController
+            val gimbalPitchDeg = if (gc?.isGimbalStateValid == true) gc.currentPitch else null
+            val gimbalYawDeg = if (gc?.isGimbalStateValid == true) gc.currentYaw else null
+
             trackedTarget = if (trackingActive) {
                 tracker.track(
                     result.targets,
-                    gimbalController?.lastCommandedGimbalPitchSpeed ?: 0.0,
-                    gimbalController?.lastCommandedGimbalYawSpeed ?: 0.0,
-                    gimbalController?.lastCommandedGimbalRollSpeed ?: 0.0
+                    gimbalPitchDeg,
+                    gimbalYawDeg
                 )
             } else {
                 null

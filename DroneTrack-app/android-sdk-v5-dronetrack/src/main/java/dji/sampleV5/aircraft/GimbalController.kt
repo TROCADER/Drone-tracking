@@ -121,7 +121,8 @@ class GimbalController(val activity: CameraActivity) {
         private set
 
     @Volatile
-    private var isGimbalStateValid = false
+    var isGimbalStateValid = false
+        private set
     @Volatile
     private var isRelativeYawValid = false
     @Volatile

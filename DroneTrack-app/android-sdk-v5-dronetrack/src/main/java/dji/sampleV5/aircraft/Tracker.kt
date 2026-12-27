@@ -5,10 +5,6 @@ import android.graphics.Bitmap
 import android.os.SystemClock
 import org.jetbrains.kotlinx.multik.api.mk
 import org.jetbrains.kotlinx.multik.api.ndarray
-import kotlin.math.atan
-import kotlin.math.sqrt
-import kotlin.math.tan
-import kotlin.math.pow
 
 typealias TargetFeature = FloatArray
 
@@ -19,24 +15,25 @@ class Tracker {
 
     var motionCompActive: Boolean = false
 
-    // https://www.litchiutilities.com/docs/fov.php
-    private val vertFOV: Double =
-        2 * atan(tan(diagFOV / 2.0) / sqrt(1.0 + aspectRatio.pow(2.0)))
-    private val horizFOV: Double =
-        2 * atan(aspectRatio * (diagFOV / 2.0) / sqrt(1.0 + aspectRatio.pow(2.0)))
     private var lastTimeMs = 0L
+    private var prevGimbalPitchDeg: Double? = null
+    private var prevGimbalYawDeg: Double? = null
     var lastReidTimeMs = 0L
 
     private val gallery = ReIDGallery()
 
+    private fun wrapAngleDeg(deg: Double): Double {
+        return ((deg + 180.0) % 360.0 + 360.0) % 360.0 - 180.0
+    }
+
     fun track(
         targets: List<TargetBox>,
-        gimbalPitchSpeed: Double = 0.0,
-        gimbalYawSpeed: Double = 0.0,
-        gimbalRollSpeed: Double = 0.0
+        gimbalPitchDeg: Double? = null,
+        gimbalYawDeg: Double? = null
     ): TargetBox? {
         val currentTimeMs = System.currentTimeMillis()
-        val actualDt = if (lastTimeMs > 0) (currentTimeMs - lastTimeMs) / 1000.0 else 0.1
+        val rawDt = if (lastTimeMs > 0) (currentTimeMs - lastTimeMs) / 1000.0 else 0.1
+        val actualDt = rawDt.coerceIn(1e-3, 0.5)
         lastTimeMs = currentTimeMs
 
         if (kFilter == null) {
@@ -44,6 +41,8 @@ class Tracker {
                 val initialTarget = targets.maxByOrNull { it.score } ?: targets.first()
                 kFilter = Kalman(initialTarget.rect)
                 missedFrames = 0
+                prevGimbalPitchDeg = gimbalPitchDeg
+                prevGimbalYawDeg = gimbalYawDeg
                 val startTime = SystemClock.uptimeMillis()
                 gallery.addToGallery( initialTarget.featureVector, Long.MAX_VALUE)
                 lastReidTimeMs = SystemClock.uptimeMillis() - startTime
@@ -54,10 +53,22 @@ class Tracker {
 
         val kalmanFilter = kFilter!!
 
-        val dtRatio = actualDt / 0.1
-        val u = if (motionCompActive && (gimbalPitchSpeed != 0.0 || gimbalYawSpeed != 0.0)) {
-            val topVelocity = (gimbalPitchSpeed / verticalFOV) * dtRatio
-            val leftVelocity = (-gimbalYawSpeed / horizontalFOV) * dtRatio
+        val deltaPitchDeg = if (gimbalPitchDeg != null && prevGimbalPitchDeg != null) {
+            gimbalPitchDeg - prevGimbalPitchDeg!!
+        } else {
+            0.0
+        }
+        val deltaYawDeg = if (gimbalYawDeg != null && prevGimbalYawDeg != null) {
+            wrapAngleDeg(gimbalYawDeg - prevGimbalYawDeg!!)
+        } else {
+            0.0
+        }
+        if (gimbalPitchDeg != null) prevGimbalPitchDeg = gimbalPitchDeg
+        if (gimbalYawDeg != null) prevGimbalYawDeg = gimbalYawDeg
+
+        val u = if (motionCompActive && (deltaPitchDeg != 0.0 || deltaYawDeg != 0.0)) {
+            val topVelocity = (deltaPitchDeg / verticalFOV) / actualDt
+            val leftVelocity = (-deltaYawDeg / horizontalFOV) / actualDt
             mk.ndarray(mk[topVelocity, leftVelocity])
         } else {
             null
@@ -162,6 +173,8 @@ class Tracker {
         kFilter = null
         missedFrames = 0
         lastTimeMs = 0L
+        prevGimbalPitchDeg = null
+        prevGimbalYawDeg = null
         gallery.resetGallery()
     }
 }
