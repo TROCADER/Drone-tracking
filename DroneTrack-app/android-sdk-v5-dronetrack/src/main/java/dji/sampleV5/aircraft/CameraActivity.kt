@@ -58,6 +58,8 @@ class CameraActivity : AppCompatActivity() {
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     private var switchTranslationTogglePidTune: Switch? = null
     @SuppressLint("UseSwitchCompatOrMaterialCode")
+    private var switchVerticalTogglePidTune: Switch? = null
+    @SuppressLint("UseSwitchCompatOrMaterialCode")
     private var switchToggleGimbalDpad: Switch? = null
     @SuppressLint("UseSwitchCompatOrMaterialCode")
     private var switchToggleTranslationFollow: Switch? = null
@@ -120,6 +122,13 @@ class CameraActivity : AppCompatActivity() {
     private var btnTranslationPidYawKdIncrease: Button? = null;
     private var btnTranslationPidYawKdDecrease: Button? = null;
 
+    private var btnTranslationPidVerticalKpIncrease: Button? = null;
+    private var btnTranslationPidVerticalKpDecrease: Button? = null;
+    private var btnTranslationPidVerticalKiIncrease: Button? = null;
+    private var btnTranslationPidVerticalKiDecrease: Button? = null;
+    private var btnTranslationPidVerticalKdIncrease: Button? = null;
+    private var btnTranslationPidVerticalKdDecrease: Button? = null;
+
     private var tvTranslationPidPitchKp: TextView? = null
     private var tvTranslationPidPitchKi: TextView? = null
     private var tvTranslationPidPitchKd: TextView? = null
@@ -132,6 +141,10 @@ class CameraActivity : AppCompatActivity() {
     private var tvTranslationPidYawKi: TextView? = null
     private var tvTranslationPidYawKd: TextView? = null
 
+    private var tvTranslationPidVerticalKp: TextView? = null
+    private var tvTranslationPidVerticalKi: TextView? = null
+    private var tvTranslationPidVerticalKd: TextView? = null
+
     private var tvConfidence: TextView? = null
     private var tvIou: TextView? = null
     private var seekBarConfidence: SeekBar? = null
@@ -141,6 +154,7 @@ class CameraActivity : AppCompatActivity() {
     private var trackOverlayView: DetectionOverlay? = null
     private var linlayGimbalPidTune: LinearLayout? = null
     private var linlayTranslationPidTune: LinearLayout? = null
+    private var linlayVerticalPidTune: LinearLayout? = null
     private var constlayGimbalDpad: ConstraintLayout? = null
     private var detector: Detector = Detector()
     private var tracker: Tracker = Tracker()
@@ -283,10 +297,10 @@ class CameraActivity : AppCompatActivity() {
         trackOverlayView?.setColor(android.graphics.Color.GREEN)
 
         Thread {
-            detector.loadModel(applicationContext, "ssd")
+            detector.loadModel(applicationContext, Detector.ModelTypes.SSD)
         }.start()
         Thread {
-            detector.loadModel(applicationContext, "reid")
+            detector.loadModel(applicationContext, Detector.ModelTypes.REID)
         }.start()
 
         primaryFpvWidget = findViewById(R.id.widget_primary_fpv)
@@ -317,6 +331,9 @@ class CameraActivity : AppCompatActivity() {
 
         switchTranslationTogglePidTune = findViewById(R.id.translation_pid_hide)
         linlayTranslationPidTune = findViewById(R.id.translation_pid_tune)
+
+        switchVerticalTogglePidTune = findViewById(R.id.vertical_pid_hide)
+        linlayVerticalPidTune = findViewById(R.id.vertical_pid_tune)
 
         switchToggleMotionComp = findViewById(R.id.enable_motioncomp)
 
@@ -532,6 +549,13 @@ class CameraActivity : AppCompatActivity() {
         btnTranslationPidYawKdIncrease = findViewById(R.id.translation_pid_yaw_kd_incr)
         btnTranslationPidYawKdDecrease = findViewById(R.id.translation_pid_yaw_kd_decr)
 
+        btnTranslationPidVerticalKpIncrease = findViewById(R.id.translation_pid_vertical_kp_incr)
+        btnTranslationPidVerticalKpDecrease = findViewById(R.id.translation_pid_vertical_kp_decr)
+        btnTranslationPidVerticalKiIncrease = findViewById(R.id.translation_pid_vertical_ki_incr)
+        btnTranslationPidVerticalKiDecrease = findViewById(R.id.translation_pid_vertical_ki_decr)
+        btnTranslationPidVerticalKdIncrease = findViewById(R.id.translation_pid_vertical_kd_incr)
+        btnTranslationPidVerticalKdDecrease = findViewById(R.id.translation_pid_vertical_kd_decr)
+
         tvTranslationPidPitchKp = findViewById(R.id.translation_pid_pitch_kp_text)
         tvTranslationPidPitchKi = findViewById(R.id.translation_pid_pitch_ki_text)
         tvTranslationPidPitchKd = findViewById(R.id.translation_pid_pitch_kd_text)
@@ -543,6 +567,10 @@ class CameraActivity : AppCompatActivity() {
         tvTranslationPidYawKp = findViewById(R.id.translation_pid_yaw_kp_text)
         tvTranslationPidYawKi = findViewById(R.id.translation_pid_yaw_ki_text)
         tvTranslationPidYawKd = findViewById(R.id.translation_pid_yaw_kd_text)
+
+        tvTranslationPidVerticalKp = findViewById(R.id.translation_pid_vertical_kp_text)
+        tvTranslationPidVerticalKi = findViewById(R.id.translation_pid_vertical_ki_text)
+        tvTranslationPidVerticalKd = findViewById(R.id.translation_pid_vertical_kd_text)
 
         // Pitch
         setupPidTuneButton(
@@ -694,6 +722,56 @@ class CameraActivity : AppCompatActivity() {
             -1.0
         )
 
+        // Vertical
+        setupPidTuneButton(
+            btnTranslationPidVerticalKpIncrease,
+            tvTranslationPidVerticalKp,
+            "Kp",
+            { translationController?.kpVertical ?: translationController?.DEFAULT_VERTICAL_KP },
+            { translationController?.kpVertical = it },
+            0.1
+        )
+        setupPidTuneButton(
+            btnTranslationPidVerticalKpDecrease,
+            tvTranslationPidVerticalKp,
+            "Kp",
+            { translationController?.kpVertical ?: translationController?.DEFAULT_VERTICAL_KP },
+            { translationController?.kpVertical = it },
+            -0.1
+        )
+        setupPidTuneButton(
+            btnTranslationPidVerticalKiIncrease,
+            tvTranslationPidVerticalKi,
+            "Ki",
+            { translationController?.kiVertical ?: translationController?.DEFAULT_VERTICAL_KI },
+            { translationController?.kiVertical = it },
+            0.1
+        )
+        setupPidTuneButton(
+            btnTranslationPidVerticalKiDecrease,
+            tvTranslationPidVerticalKi,
+            "Ki",
+            { translationController?.kiVertical ?: translationController?.DEFAULT_VERTICAL_KI },
+            { translationController?.kiVertical = it },
+            -0.1
+        )
+        setupPidTuneButton(
+            btnTranslationPidVerticalKdIncrease,
+            tvTranslationPidVerticalKd,
+            "Kd",
+            { translationController?.kdVertical ?: translationController?.DEFAULT_VERTICAL_KD },
+            { translationController?.kdVertical = it },
+            0.1
+        )
+        setupPidTuneButton(
+            btnTranslationPidVerticalKdDecrease,
+            tvTranslationPidVerticalKd,
+            "Kd",
+            { translationController?.kdVertical ?: translationController?.DEFAULT_VERTICAL_KD },
+            { translationController?.kdVertical = it },
+            -0.1
+        )
+
         setupGimbalButton(btnGimbalPitchUp, pitchSpeed = 15.0, yawSpeed = 0.0)
         setupGimbalButton(btnGimbalPitchDown, pitchSpeed = -15.0, yawSpeed = 0.0)
         setupGimbalButton(btnGimbalYawLeft, pitchSpeed = 0.0, yawSpeed = -15.0)
@@ -739,12 +817,12 @@ class CameraActivity : AppCompatActivity() {
             if (isChecked) {
                 if (!detector.isSsdModelLoaded()) {
                     Thread {
-                        detector.loadModel(applicationContext, "ssd")
+                        detector.loadModel(applicationContext, Detector.ModelTypes.SSD)
                     }.start()
                 }
                 if (!detector.isReidModelLoaded()) {
                     Thread {
-                        detector.loadModel(applicationContext, "reid")
+                        detector.loadModel(applicationContext, Detector.ModelTypes.REID)
                     }.start()
                 }
                 startFrameCapture()
@@ -799,6 +877,15 @@ class CameraActivity : AppCompatActivity() {
                 linlayTranslationPidTune?.visibility = View.VISIBLE
             } else {
                 linlayTranslationPidTune?.visibility = View.GONE
+            }
+        }
+
+        linlayVerticalPidTune?.visibility = if (switchVerticalTogglePidTune?.isChecked == true) View.VISIBLE else View.GONE
+        setupToggle(switchVerticalTogglePidTune) { isChecked ->
+            if (isChecked) {
+                linlayVerticalPidTune?.visibility = View.VISIBLE
+            } else {
+                linlayVerticalPidTune?.visibility = View.GONE
             }
         }
 
@@ -945,6 +1032,9 @@ class CameraActivity : AppCompatActivity() {
 
     override fun onDestroy() {
         super.onDestroy()
+        gimbalController?.cleanup()
+        translationController?.cleanup()
+        dji.v5.manager.KeyManager.getInstance().cancelListen(this)
         MediaDataCenter.getInstance().cameraStreamManager.removeAvailableCameraUpdatedListener(
             availableCameraUpdatedListener
         )
