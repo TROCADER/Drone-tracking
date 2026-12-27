@@ -39,8 +39,8 @@ class Kalman {
     constructor(
         rect: RectF,
         stateUncertainty: Double = 1.0,
-        measurementNoise: Double = 0.1,
-        processNoise: Double = 0.01,
+        measurementNoise: Double = 0.001,
+        processNoise: Double = 1.0,
         dt: Double = 0.060
     ) {
         val l = rect.left ?: 0.0
@@ -197,8 +197,8 @@ class Kalman {
     fun createKalman(
         initPos: NDArray<Double, D1>,
         stateUncertainty: Double = 1.0,
-        measurementNoise: Double = 0.1,
-        processNoise: Double = 0.01,
+        measurementNoise: Double = 0.001,
+        processNoise: Double = 1.0,
         dt: Double = 0.1
     ) {
         this.currentProcessNoise = processNoise
@@ -289,60 +289,40 @@ class Kalman {
         )
     }
 
-// K = (F * P * H^T + N * R12) * (H * P * H^T + R2)^-1
-// x_next = F * x + K * (z - H * x)
-// P_next = F * P * F^T + N * R1 * N^T - (F * P * H^T + N * R12) * (H * P * H^T + R2)^-1 * (F * P * H^T + N * R12)^T
+    // Standard measurement update (predict(u) is called separately beforehand):
+    // y = z - H * x
+    // S = H * P * H^T + R2
+    // K = P * H^T * S^-1
+    // x_next = x + K * y
+    // P_next = (I - K * H) * P
     fun update(z: NDArray<Double, D1>) {
         val x = matrixX
-        val F = matrixF
         val H = matrixH
-        val N = matrixN
-        val R1 = matrixR1
         val R2 = matrixR2
-        val R12 = matrixR12
         val P = matrixP
 
         // Innovation / residual: y = z - H * x
         val Hx = H dot x
         val y = z - Hx
 
-        // (F * P * H^T + N * R12)
+        // S = H * P * H^T + R2
         val HT = H.transpose()
-        val FP = mk.linalg.dot(F, P)
-        val FPH_T = mk.linalg.dot(FP, HT)
-        val NR12 = mk.linalg.dot(N, R12)
-        val termFPH_NR12 = FPH_T + NR12
-
-        // S = (H * P * H^T + R2)
-        val HP = mk.linalg.dot(H, P)
-        val HPH_T = mk.linalg.dot(HP, HT)
+        val PHT = mk.linalg.dot(P, HT)
+        val HPH_T = mk.linalg.dot(H, PHT)
         val S = HPH_T + R2
         val SInv = mk.linalg.inv(S)
 
-        // K = (F * P * H^T + N * R12) * (H * P * H^T + R2)^-1
-        val K = mk.linalg.dot(termFPH_NR12, SInv)
+        // K = P * H^T * S^-1
+        val K = mk.linalg.dot(PHT, SInv)
         this.matrixK = K
 
-        // x_next = F * x + K * y
-        val Fx = F dot x
-        val Ky = K dot y
-        val xNext = Fx + Ky
-        this.matrixX = xNext
+        // x_next = x + K * y
+        this.matrixX = x + (K dot y)
 
-        // P_next = F * P * F^T + N * R1 * N^T - K * (F * P * H^T + N * R12)^T
-        val FT = F.transpose()
-        val FPF_T = mk.linalg.dot(FP, FT)
-
-        val NT = N.transpose()
-        val NR1 = mk.linalg.dot(N, R1)
-        val NR1N_T = mk.linalg.dot(NR1, NT)
-
-        val termFPF_NR1N = FPF_T + NR1N_T
-        val termFPH_NR12_T = termFPH_NR12.transpose()
-        val K_termT = mk.linalg.dot(K, termFPH_NR12_T)
-
-        val PNext = termFPF_NR1N - K_termT
-        this.matrixP = PNext
+        // P_next = (I - K * H) * P
+        val I = mk.identity<Double>(8)
+        val KH = mk.linalg.dot(K, H)
+        this.matrixP = mk.linalg.dot(I - KH, P)
     }
 
 //    x_next = F * x + B * u
