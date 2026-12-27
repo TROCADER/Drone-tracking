@@ -184,7 +184,6 @@ class Detector {
             val rawTargetBoxes = filterDetections(ssdOutputs)
             val targetBoxes = attachFeatureVectors(bitmap,rawTargetBoxes)
 
-//            Should be 1 as long as cap is enabled
             Log.d(
                 TAG, "Detection completed in $elapsedSsdTime ms, targets found: ${targetBoxes.size}"
             )

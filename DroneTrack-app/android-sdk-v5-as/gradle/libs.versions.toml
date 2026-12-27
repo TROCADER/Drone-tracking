@@ -34,6 +34,7 @@ maplibreTurf = "6.0.1"
 # ML & Math
 executorch = "1.5.1"
 multik = "0.3.1"
+ojalgo = "57.7.0"
 
 # Third-party
 dom4j = "2.2.0"
@@ -51,6 +52,7 @@ rxandroid = "3.0.2"
 rxkotlin = "3.0.1"
 wire = "2.2.0" # Version > 2.2.0 breaks the DJI SDK :(
 xcrash = "3.1.0"
+
 
 [libraries]
 # DJI SDK
@@ -95,7 +97,7 @@ maplibre-turf = { group = "org.maplibre.gl", name = "android-sdk-turf", version.
 # ML & Math
 executorch-android-vulkan = { group = "org.pytorch", name = "executorch-android-vulkan", version.ref = "executorch" }
 multik-kotlin = { group = "org.jetbrains.kotlinx", name = "multik-kotlin", version.ref = "multik" }
-
+ojalgo = { module = "org.ojalgo:ojalgo", version.ref = "ojalgo" }
 # Third-party
 dom4j = { group = "org.dom4j", name = "dom4j", version.ref = "dom4j" }
 expandable-hint-text = { group = "com.github.thomhurst", name = "ExpandableHintText", version.ref = "expandableHintText" }

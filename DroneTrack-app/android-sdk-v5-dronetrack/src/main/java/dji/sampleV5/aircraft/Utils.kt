@@ -1,16 +1,26 @@
 package dji.sampleV5.aircraft
 
 import dji.sdk.keyvalue.value.common.RectF
+import kotlin.math.atan
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
+import kotlin.math.sqrt
+import kotlin.math.tan
 
 var trackingActive: Boolean = false
 var followActive: Boolean = false
 
-val aspectRatio: Double = 16.0 / 9.0
-val diagFOV: Double = 82.1
-val verticalFOV = 42.80
-val horizontalFOV = 69.73
+const val aspectRatio: Double = 16.0 / 9.0
+const val diagFOV: Double = 82.1
+const val verticalFOV = 42.80
+const val horizontalFOV = 69.73
+
+// https://www.litchiutilities.com/docs/fov.php
+val vertFOV: Double =
+    2 * atan(tan(diagFOV / 2.0) / sqrt(1.0 + aspectRatio.pow(2.0)))
+val horizFOV: Double =
+    2 * atan(aspectRatio * (diagFOV / 2.0) / sqrt(1.0 + aspectRatio.pow(2.0)))
 
 class PidController(
     private var kp: Double,
@@ -40,7 +50,7 @@ class PidController(
         this.kd = kd
     }
 
-    fun setMaxOutput(minOutout: Double, maxOutput: Double) {
+    fun setMaxOutput(minOutput: Double, maxOutput: Double) {
         this.minOutput = minOutput
         this.maxOutput = maxOutput
     }
@@ -121,5 +131,5 @@ fun cosineSimilarity(a: FloatArray, b: FloatArray): Float {
         normA += a[i] * a[i]
         normB += b[i] * b[i]
     }
-    return (dot / (Math.sqrt(normA.toDouble()) * Math.sqrt(normB.toDouble()))).toFloat()
+    return (dot / (sqrt(normA.toDouble()) * sqrt(normB.toDouble()))).toFloat()
 }
